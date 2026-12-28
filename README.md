@@ -128,7 +128,8 @@ The full analysis (use cases, UML class, sequence and state machine diagrams, an
 | Product design | Clickable prototype in English and French, redesigned in December 2026; style guide, brand and logo | ✅ Done |
 | Curator console | Program catalogue, import review, rule editor, two-step login | ✅ Designed |
 | Software design | 13 use cases, UML analysis model, architecture, implementation plan and MVP scope | ✅ First version |
-| Project setup | Repository structure and automated tests on every commit (GitHub Actions) | 🟡 In progress |
+| Project setup | Repository structure and automated tests on every commit (GitHub Actions) | ✅ Done |
+| Data model check | 10 to 15 real federal and Ontario programs compared against the eligibility model, starting from the open dataset | 🟡 In progress |
 | MVP 1 | Search by Filters, program details and Find My Support for 10 to 15 real programs: data import, matching engine with unit tests, API and public screens | ⏭️ Next |
 | After MVP 1 | Accounts, saved list with checklist and PDF report, curator console, accessibility checks (WCAG 2.1 AA), deployed demo, case study | Later |
 
@@ -177,11 +178,27 @@ maple-seed-funding-app/
 
 ---
 
-## 📊 Data Source and Licence
+## 📊 Data Sources and Licence
 
-Program information is adapted from the **Business Benefits Finder** dataset published by Innovation, Science and Economic Development Canada (ISED). Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada).
+Maple Seed does not invent program data. It starts from open data published by the Government of Canada, checks each program on its official website and shows only what a curator has reviewed. **The first version covers federal programs and programs in Ontario.**
 
-The prototype uses example programs and simplified rules. Real criteria must be copied from each program's official website.
+| Source | Published by | What it is used for |
+| --- | --- | --- |
+| [Business Benefits Finder dataset](https://open.canada.ca/data/en/dataset/4e75337e-70d0-4ed7-92d1-3b85192ec6b1) on the Open Government Portal | Innovation, Science and Economic Development Canada (ISED) | Starting list of federal, provincial and territorial programs, including Ontario's, in English and French. Latest file: July 2025 (XLSX). |
+| [Business Benefits Finder](https://ised-isde.canada.ca/site/innovation-canada/en) | ISED | The public tool built on the same data; a reference for how the government groups eligibility questions. |
+| [Business programs in Ontario](https://www.ontario.ca/business) and each Ontario program page on ontario.ca | Government of Ontario | Checking Ontario programs: criteria, amounts, deadlines and status. |
+| Each program's official website | The entity that offers the program | Final check before a program is shown. The date of the check is stored with the program. |
+
+**How the data is handled**
+
+- The dataset is a **snapshot, not a live feed**: ISED publishes a new file when needed, with no fixed schedule. Programs created after the latest file are added by hand.
+- Imported or changed programs start as **Needs review** and become **Active** only after a curator checks them on the official website.
+- Ontario's Data Catalogue once listed *Ontario and Canadian business incentive programs*, but that dataset is marked "Data under review" and is not available, so Ontario programs come from the federal dataset and are checked on ontario.ca.
+- Official pages are linked, not copied. Descriptions are written in plain words for this project.
+
+**Licence and attribution:** Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The Government of Canada does not endorse this project.
+
+The prototype uses example programs and simplified rules.
 
 ---
 
