@@ -180,7 +180,7 @@ maple-seed-funding-app/
 
 ## 📊 Data Sources and Licence
 
-Maple Seed does not invent program data. It starts from open data published by the Government of Canada, checks each program on its official website and shows only what a curator has reviewed. **The first version covers federal programs and programs in Ontario.**
+Maple Seed builds on open data published by the Government of Canada. Each program is checked on its official website and reviewed by a curator before it appears, so business owners can count on clear and current information. **The first version covers federal programs and programs in Ontario.**
 
 | Source | Published by | What it is used for |
 | --- | --- | --- |
