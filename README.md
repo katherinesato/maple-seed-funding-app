@@ -4,6 +4,8 @@
 
 **Maple Seed Funding Guide** (in French: *Maple Seed – Guide de financement*) is an independent, non-commercial learning project in product design and object-oriented software engineering. It is bilingual (English for Canada, French for Québec) and is being built as a portfolio project.
 
+Its value is simple: it gathers information that is scattered across many websites into one place and explains it in plain words, so small and medium business owners leave better informed and can make the best decision for their business.
+
 > ⚠️ **Independent project.** Maple Seed Funding Guide is not a Government of Canada website and is not affiliated with, endorsed by or sponsored by any government, financial institution or educational institution. It does not give legal, financial or tax advice and never applies for funding on anyone's behalf. Always confirm criteria, amounts and deadlines on each program's official website.
 
 ---
@@ -12,13 +14,13 @@
 
 | Home | Find My Support results |
 | --- | --- |
-| ![Home page: funding and subsidies for Canadian SMEs, made simple](docs/prototype/home.png) | ![Find My Support results grouped into Match, Maybe and Not a match, with the reason for each criterion](docs/prototype/find-my-support-results.png) |
+| ![Home page: find the support your business qualifies for, and understand why, with an example of results](docs/prototype/home.png) | ![Find My Support results grouped into programs that match, programs to confirm and programs that do not match, with the reason for each criterion](docs/prototype/find-my-support-results.png) |
 | **Program details** | **Profile and saved list** |
 | ![Program details page with amount, type of support, eligibility and a link to the official website](docs/prototype/program-details.png) | ![Profile page with the saved list of programs, PDF report and recommendations](docs/prototype/profile-list.png) |
 
 **[▶ Try the interactive prototype (English and French)](https://claude.ai/artifact/QvTPqi2BYV2pCmARK6j8JT#play-15dd8cd198dd)**
 
-*Design prototype with example programs and simplified rules. It also includes the style guide, the brand record and the internal curator console.*
+*Design prototype with example programs and simplified rules, in an editorial visual style (serif headings, warm off-white background, navy and amber). Photo spaces are placeholders for now. It also includes the style guide, the brand record and the internal curator console.*
 
 ---
 
@@ -56,7 +58,7 @@ Support comes from many places: federal, provincial and territorial governments,
 | --- | --- | --- |
 | **Find** | Search by Filters | A program directory with filters for provider, type of support, goal, amount, sector, province, size, revenue, structure, owner profile and availability |
 | **Understand** | Find My Support | Five short questions (about 2 minutes, no account needed). Programs are grouped into **Match**, **Maybe** and **Not a match**, with the reason for each criterion |
-| **Prepare** | My list and PDF report | Save programs, tick off a checklist of what to prepare, and download a report to share with an accountant |
+| **Prepare** | My list and PDF report | Save programs and tick off a checklist of what to prepare. The report puts it all on one page, so every conversation with an accountant, adviser or bank starts from a clear plan |
 
 ### Principles
 
@@ -121,43 +123,52 @@ The full analysis (use cases, UML class, sequence and state machine diagrams, an
 
 | Phase | Content | Status |
 | --- | --- | --- |
-| Product design | Clickable prototype in English and French, style guide, brand and logo | ✅ Done |
+| Product design | Clickable prototype in English and French, redesigned in December 2026; style guide, brand and logo | ✅ Done |
 | Curator console | Program catalogue, import review, rule editor, two-step login | ✅ Designed |
-| Software design | 13 use cases, UML analysis model, proposed architecture | 🟡 First draft |
-| MVP | Data import, rules for a first set of programs, matching engine with unit tests, saved list and PDF report | ⏭️ Next |
-| Polish and share | Accessibility checks (WCAG 2.1 AA), deployed demo, case study, informal feedback from business owners | Later |
+| Software design | 13 use cases, UML analysis model, architecture, implementation plan and MVP scope | ✅ First version |
+| Project setup | Repository structure and automated tests on every commit (GitHub Actions) | 🟡 In progress |
+| MVP 1 | Search by Filters, program details and Find My Support for 10 to 15 real programs: data import, matching engine with unit tests, API and public screens | ⏭️ Next |
+| After MVP 1 | Accounts, saved list with checklist and PDF report, curator console, accessibility checks (WCAG 2.1 AA), deployed demo, case study | Later |
 
-The scope stays small on purpose: a working, well-documented MVP matters more than covering every program.
+The scope stays small on purpose: a working, well-documented MVP matters more than covering every program. The engine is built and tested first, then the database, the API and the screens.
 
 ---
 
-## 🛠️ Tech Stack (planned)
+## 🛠️ Tech Stack
 
-- **Frontend:** HTML, CSS, JavaScript / React
-- **Backend:** Python or Java *(to be decided)*: API, rule engine, data import pipeline
+- **Frontend:** React (HTML, CSS, JavaScript)
+- **Backend:** Python with FastAPI: JSON API, rule engine, data import pipeline
 - **Database:** PostgreSQL
+- **Tests:** pytest, run automatically by GitHub Actions on every commit
 - **Version control:** Git and GitHub
 
 ---
 
-## 📂 Project Structure (planned)
+## 📂 Project Structure
+
+Folders marked *(planned)* are created when their phase starts.
 
 ```text
 maple-seed-funding-app/
 │
+├── .github/
+│   └── workflows/
+│       └── tests.yml      # runs pytest on every push
 ├── docs/
-│   ├── research/      
-│   ├── design/        
-│   └── prototype/     
-├── frontend/
+│   ├── research/
+│   ├── design/
+│   └── prototype/         # screenshots used in this README
 ├── backend/
-│   ├── catalogue/
-│   ├── matching/
-│   ├── reporting/
-│   ├── accounts/
-│   └── data_import/
-├── database/
-├── tests/
+│   ├── domain/            # classes from the UML model: Program, EligibilityCriterion, MatchResult...
+│   ├── tests/             # pytest unit tests
+│   ├── requirements.txt
+│   ├── catalogue/         # (planned)
+│   ├── matching/          # (planned)
+│   ├── reporting/         # (planned)
+│   ├── accounts/          # (planned)
+│   └── data_import/       # (planned)
+├── frontend/              # (planned) React screens
+├── database/              # (planned) migrations
 ├── LICENSE
 └── README.md
 ```
