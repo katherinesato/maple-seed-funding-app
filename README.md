@@ -1,4 +1,6 @@
-# 🍁 Maple Seed Funding Guide
+# 🌱 Maple Seed Funding Guide
+
+[![tests](https://github.com/katherinesato/maple-seed-funding-app/actions/workflows/tests.yml/badge.svg)](...)
 
 > One place where Canadian small and medium-sized businesses can **find, understand and prepare for** the government and other support programs that fit them.
 
