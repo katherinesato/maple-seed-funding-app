@@ -2,7 +2,7 @@
 
 import pytest
 
-from data_import.bbf import (
+from data_import.benefits_finder import (
     ReviewError,
     build_catalogue,
     detect_support_type,
