@@ -213,7 +213,7 @@ Maple Seed builds on open data published by the Government of Canada. Each progr
 
 **Licence and attribution:** Contains information licensed under the [Open Government Licence – Canada](https://open.canada.ca/en/open-government-licence-canada). The Government of Canada does not endorse this project.
 
-The prototype uses example programs and simplified rules.
+**Current coverage:** all 1,615 programs in the dataset are searchable. Eligibility rules have been written for a first set of ten programs (eight Active and two in review), so Find My Support can be demonstrated end to end. These rules were transcribed from each official page in December 2026 as portfolio demonstration data. The design prototype uses example programs and simplified rules.
 
 ---
 

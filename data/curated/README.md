@@ -1,5 +1,7 @@
 # Curator reviews
 
+The current reviews cover ten programs and are **portfolio demonstration data**: the criteria were transcribed from each program's official page in December 2026 and have not been independently verified.
+
 `reviews.json` holds every decision the curator makes about the catalogue. The import (`importar.bat`, or `python -m data_import` from `backend`) reads it on every run and applies it on top of the government data, so a new version of the source file never erases a review.
 
 Nothing in this file is copied from the source: it contains only what a person has checked.
@@ -53,7 +55,26 @@ The values below illustrate the format; they are not a reviewed decision.
 | `support_type` | `grants_and_funding`, `loans_and_capital`, `tax_credits`, `wage_subsidies_and_internships`, `expert_advice`, `partnerships_and_collaboration`, `researchers_and_facilities`, `tariff_related_support`, `other_support` |
 | `level` (provider) | `federal`, `provincial`, `territorial`, `municipal`, `non_profit`, `private`, `unknown` |
 | `regions`, `region_code` | `CA`, a province or territory code (`ON`, `QC` ...), `ON-NORTH`, `ON-SOUTH` |
-| criterion `kind` | `province`, `sector`, `size`, `revenue`, `structure`, `goal` |
+| criterion `kind` | `province`, `sector`, `size`, `revenue`, `structure`, `goal`, `other` |
+
+### Rules by kind
+
+The vocabulary below matches the answers of the Find My Support questionnaire.
+
+| Kind | `rule` | Example |
+|---|---|---|
+| `province` | `regions`: region codes; `CA` means anywhere in Canada | `{"regions": ["ON"]}` |
+| `sector` | `include` and/or `exclude`: sector codes | `{"exclude": ["agriculture"]}` |
+| `size` | `min_employees`, `max_employees` (full-time) | `{"min_employees": 3, "max_employees": 500}` |
+| `revenue` | `min_cad`, `max_cad` (annual) | `{"max_cad": 10000000}` |
+| `structure` | `allowed`: structure codes | `{"allowed": ["for_profit_corporation"]}` |
+| `goal` | `any_of`: goal codes | `{"any_of": ["export"]}` |
+| `other` | `topic`: what the user must check | `{"topic": "owner_profile"}` |
+
+- Sector codes: `manufacturing`, `construction_and_trades`, `information_technology`, `agriculture`, `clean_energy`, `health_and_social_assistance`, `other_services`.
+- Structure codes: `for_profit_corporation`, `unincorporated`, `non_profit`, `public_sector`, `cooperative`, `limited_liability_partnership`.
+- Goal codes: `research_and_development`, `export`, `hire_and_train`, `equipment_and_energy`, `digitalize`, `working_capital`.
+- Topics for `other`: `owner_profile`, `business_stage`, `tax_status`, `application_window`, `assessment`. A rule of kind `other` always gives **To confirm**: the model records it and shows it to the user, but cannot decide it from the questionnaire. These topics are the gaps found when the model was tested against real programs in Phase 2.
 
 An **active** program needs at least one criterion and a `last_checked_on` date. Each criterion needs a `rule` and an explanation in English and in French.
 

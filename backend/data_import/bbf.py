@@ -275,7 +275,10 @@ def is_header_repeat(record: dict) -> bool:
 
 STATUSES = ["listed", "needs_review", "active", "closed"]
 PROVIDER_LEVELS = ["federal", "provincial", "territorial", "municipal", "non_profit", "private", "unknown"]
-CRITERION_KINDS = ["province", "sector", "size", "revenue", "structure", "goal"]
+CRITERION_KINDS = ["province", "sector", "size", "revenue", "structure", "goal", "other"]
+# "other" holds a published rule the model cannot evaluate yet (owner profile,
+# application window, tax status, assessment...). It always answers "To confirm"
+# and tells the user what to check on the official page.
 REGION_CODES = {r["code"] for r in REGIONS}
 
 PROGRAM_REVIEW_FIELDS = {

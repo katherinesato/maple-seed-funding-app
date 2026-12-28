@@ -206,3 +206,12 @@ def test_invalid_review_stops_the_import_and_names_every_problem():
     message = str(error.value)
     for expected in ("support_type", "kind must be", "rule must be", "explanation_fr", "last_checked_on"):
         assert expected in message
+
+
+def test_other_criterion_is_accepted_for_rules_the_model_cannot_evaluate():
+    other = {"kind": "other", "rule": {"topic": "owner_profile"},
+             "explanation_en": "The owner is 18 to 39 years old.",
+             "explanation_fr": "La personne propri\u00e9taire a de 18 \u00e0 39 ans."}
+    reviews = active_review(criteria=[other])
+    catalogue, _ = build_catalogue([record("Program A")], None, INFO, reviews)
+    assert catalogue["programs"][0]["criteria"][0]["kind"] == "other"

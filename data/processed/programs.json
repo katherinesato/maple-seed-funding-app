@@ -6,18 +6,18 @@
     "file_name": "ic_programs_and_services__ic_programmes_et_services_2025_07.xlsx",
     "file_sha256": "b6153a66244a04dfa3c9120ac85b14c1b7d1b8251af662cef21e3d20cce5335e",
     "published_on": "2025-07",
-    "reviews_sha256": null,
-    "imported_at": "2026-12-28T22:40:34+00:00",
+    "reviews_sha256": "a741df28a82bedc995c226db6af67d42f0711ea276a6ee897bc9dc08f3fbc515",
+    "imported_at": "2026-12-28T22:54:12+00:00",
     "rows_read": 1616,
-    "rows_new": 1615,
+    "rows_new": 0,
     "rows_changed": 0,
-    "rows_unchanged": 0,
+    "rows_unchanged": 1615,
     "rows_missing": 0,
     "duplicate_rows": [
       767
     ],
     "invalid_rows": [],
-    "reviews_applied": 0
+    "reviews_applied": 10
   },
   "regions": [
     {
@@ -243,10 +243,10 @@
       "source_name": "Futurpreneur Canada",
       "name_en": "Futurpreneur Canada",
       "name_fr": "Futurpreneur Canada",
-      "level": "unknown",
-      "region_code": null,
-      "website_url": null,
-      "classified_by": "auto"
+      "level": "non_profit",
+      "region_code": "CA",
+      "website_url": "https://futurpreneur.ca",
+      "classified_by": "curator"
     },
     {
       "id": 14,
@@ -3423,10 +3423,10 @@
       "source_name": "Ministry of Labour, Immigration, Training and Skills Development",
       "name_en": "Ministry of Labour, Immigration, Training and Skills Development",
       "name_fr": "Ministère du Travail, de l’Immigration, de la Formation et du Développement des compétences",
-      "level": "unknown",
-      "region_code": null,
+      "level": "provincial",
+      "region_code": "ON",
       "website_url": null,
-      "classified_by": "auto"
+      "classified_by": "curator"
     },
     {
       "id": 332,
@@ -6927,14 +6927,71 @@
       "official_url_en": "https://nrc.canada.ca/en/support-technology-innovation/financial-support-technology-innovation-through-nrc-irap",
       "official_url_fr": "https://nrc.canada.ca/fr/soutien-linnovation-technologique/soutien-financier-linnovation-technologique-pari-cnrc",
       "support_type": "grants_and_funding",
-      "support_type_origin": "auto",
-      "status": "listed",
+      "support_type_origin": "curator",
+      "status": "active",
       "regions": [
         "CA"
       ],
       "max_amount_cad": null,
-      "last_checked_on": null,
-      "criteria": [],
+      "last_checked_on": "2026-12-28",
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "structure",
+          "rule": {
+            "allowed": [
+              "for_profit_corporation"
+            ]
+          },
+          "explanation_en": "Your business must be incorporated and run for profit.",
+          "explanation_fr": "Votre entreprise doit être constituée en société et à but lucratif.",
+          "source_url": "https://nrc.canada.ca/en/support-technology-innovation/financial-support-technology-innovation"
+        },
+        {
+          "position": 2,
+          "kind": "size",
+          "rule": {
+            "max_employees": 500
+          },
+          "explanation_en": "Your business has up to 500 full-time employees.",
+          "explanation_fr": "Votre entreprise compte jusqu'à 500 employés à temps plein.",
+          "source_url": "https://nrc.canada.ca/en/support-technology-innovation/financial-support-technology-innovation"
+        },
+        {
+          "position": 3,
+          "kind": "province",
+          "rule": {
+            "regions": [
+              "CA"
+            ]
+          },
+          "explanation_en": "Your business operates in Canada.",
+          "explanation_fr": "Votre entreprise exerce ses activités au Canada.",
+          "source_url": "https://nrc.canada.ca/en/support-technology-innovation/financial-support-technology-innovation"
+        },
+        {
+          "position": 4,
+          "kind": "goal",
+          "rule": {
+            "any_of": [
+              "research_and_development"
+            ]
+          },
+          "explanation_en": "Your project develops or adopts a new or improved technology.",
+          "explanation_fr": "Votre projet vise à développer ou à adopter une technologie nouvelle ou améliorée.",
+          "source_url": "https://nrc.canada.ca/en/support-technology-innovation/financial-support-technology-innovation"
+        },
+        {
+          "position": 5,
+          "kind": "other",
+          "rule": {
+            "topic": "assessment"
+          },
+          "explanation_en": "An NRC advisor assesses your capacity to bring the innovation to market and grow.",
+          "explanation_fr": "Un conseiller du CNRC évalue votre capacité à commercialiser l'innovation et à croître.",
+          "source_url": "https://nrc.canada.ca/en/support-technology-innovation/financial-support-technology-innovation"
+        }
+      ],
       "source": {
         "source_key": "government of canada, national research council canada|nrc irap financial assistance",
         "content_hash": "36da4cc2cf6bfc0ca27f9c639dee3dfe71ad7a883f25fde725d733eb74abbc46",
@@ -7149,14 +7206,59 @@
       "official_url_en": "https://www.canada.ca/en/revenue-agency/services/scientific-research-experimental-development-tax-incentive-program.html",
       "official_url_fr": "https://www.canada.ca/fr/agence-revenu/services/recherche-scientifique-developpement-experimental-programme-encouragements-fiscaux.html",
       "support_type": "tax_credits",
-      "support_type_origin": "auto",
-      "status": "listed",
+      "support_type_origin": "curator",
+      "status": "active",
       "regions": [
         "CA"
       ],
       "max_amount_cad": null,
-      "last_checked_on": null,
-      "criteria": [],
+      "last_checked_on": "2026-12-28",
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "province",
+          "rule": {
+            "regions": [
+              "CA"
+            ]
+          },
+          "explanation_en": "The research and development is carried out in Canada.",
+          "explanation_fr": "Les travaux de recherche et de développement sont réalisés au Canada.",
+          "source_url": "https://www.canada.ca/en/revenue-agency/services/scientific-research-experimental-development-tax-incentive-program/sred-claim/investment-tax-credit.html"
+        },
+        {
+          "position": 2,
+          "kind": "goal",
+          "rule": {
+            "any_of": [
+              "research_and_development"
+            ]
+          },
+          "explanation_en": "Your business performs experimental research and development.",
+          "explanation_fr": "Votre entreprise réalise des travaux de recherche et de développement expérimental.",
+          "source_url": "https://www.canada.ca/en/revenue-agency/services/scientific-research-experimental-development-tax-incentive-program/sred-claim/investment-tax-credit.html"
+        },
+        {
+          "position": 3,
+          "kind": "other",
+          "rule": {
+            "topic": "tax_status"
+          },
+          "explanation_en": "The 35% refundable rate applies to Canadian-controlled private corporations (CCPCs); other corporations receive 15%.",
+          "explanation_fr": "Le taux remboursable de 35 % s'applique aux sociétés privées sous contrôle canadien (SPCC); les autres sociétés reçoivent 15 %.",
+          "source_url": "https://www.canada.ca/en/revenue-agency/services/scientific-research-experimental-development-tax-incentive-program/sred-claim/investment-tax-credit.html"
+        },
+        {
+          "position": 4,
+          "kind": "other",
+          "rule": {
+            "topic": "application_window"
+          },
+          "explanation_en": "Claims are due within 18 months of the end of the tax year.",
+          "explanation_fr": "La demande doit être produite dans les 18 mois suivant la fin de l'année d'imposition.",
+          "source_url": "https://www.canada.ca/en/revenue-agency/services/scientific-research-experimental-development-tax-incentive-program/sred-claim/investment-tax-credit.html"
+        }
+      ],
       "source": {
         "source_key": "government of canada, canada revenue agency|scientific research and experimental development tax incentive program",
         "content_hash": "b5aa5f400557520dbaa61c8ac4721506a1a0c1b81784c14d3d1b8d3d9d08fd37",
@@ -7259,14 +7361,63 @@
       "official_url_en": "https://ised-isde.canada.ca/site/canada-small-business-financing-program/en",
       "official_url_fr": "https://ised-isde.canada.ca/site/programme-financement-petites-entreprises-canada/fr",
       "support_type": "loans_and_capital",
-      "support_type_origin": "auto",
-      "status": "listed",
+      "support_type_origin": "curator",
+      "status": "active",
       "regions": [
         "CA"
       ],
-      "max_amount_cad": null,
-      "last_checked_on": null,
-      "criteria": [],
+      "max_amount_cad": 1150000,
+      "last_checked_on": "2026-12-28",
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "revenue",
+          "rule": {
+            "max_cad": 10000000
+          },
+          "explanation_en": "Your annual gross revenue is $10 million or less.",
+          "explanation_fr": "Vos revenus bruts annuels sont de 10 millions $ ou moins.",
+          "source_url": "https://ised-isde.canada.ca/site/canada-small-business-financing-program/en/find-loan-your-small-business/about-program/helping-small-businesses-get-loans"
+        },
+        {
+          "position": 2,
+          "kind": "structure",
+          "rule": {
+            "allowed": [
+              "for_profit_corporation",
+              "unincorporated"
+            ]
+          },
+          "explanation_en": "Your business is for-profit and operates in Canada.",
+          "explanation_fr": "Votre entreprise est à but lucratif et exerce ses activités au Canada.",
+          "source_url": "https://ised-isde.canada.ca/site/canada-small-business-financing-program/en/find-loan-your-small-business/about-program/helping-small-businesses-get-loans"
+        },
+        {
+          "position": 3,
+          "kind": "sector",
+          "rule": {
+            "exclude": [
+              "agriculture"
+            ]
+          },
+          "explanation_en": "Farming businesses are not eligible.",
+          "explanation_fr": "Les entreprises agricoles ne sont pas admissibles.",
+          "source_url": "https://ised-isde.canada.ca/site/canada-small-business-financing-program/en/find-loan-your-small-business/about-program/helping-small-businesses-get-loans"
+        },
+        {
+          "position": 4,
+          "kind": "goal",
+          "rule": {
+            "any_of": [
+              "equipment_and_energy",
+              "working_capital"
+            ]
+          },
+          "explanation_en": "The loan finances equipment, property, improvements or working capital.",
+          "explanation_fr": "Le prêt finance de l'équipement, un bien immobilier, des améliorations ou le fonds de roulement.",
+          "source_url": "https://ised-isde.canada.ca/site/canada-small-business-financing-program/en/find-loan-your-small-business/about-program/helping-small-businesses-get-loans"
+        }
+      ],
       "source": {
         "source_key": "government of canada, innovation, science and economic development canada|canada small business financing program",
         "content_hash": "68757e0bbe15e37843d31c889a08e72d004052234c1e1b083a7fc82b4c70df95",
@@ -7289,7 +7440,9 @@
       "support_type": "grants_and_funding",
       "support_type_origin": "auto",
       "status": "listed",
-      "regions": [],
+      "regions": [
+        "CA"
+      ],
       "max_amount_cad": null,
       "last_checked_on": null,
       "criteria": [],
@@ -7312,13 +7465,56 @@
       "description_fr": "Si vous êtes un jeune entrepreneur âgé de 18 à 39 ans, vous pourriez obtenir un prêt d’entreprise flexible et sans capitaux propres jusqu’à concurrence de 75 000 $, y compris jusqu’à 50 000 $ en financement auprès de BDC* ainsi qu’un mentorat de deux ans",
       "official_url_en": "https://futurpreneur.ca/en/offering/core-startup/",
       "official_url_fr": "https://futurpreneur.ca/en/offering/core-startup/",
-      "support_type": "grants_and_funding",
-      "support_type_origin": "auto",
-      "status": "listed",
-      "regions": [],
-      "max_amount_cad": null,
-      "last_checked_on": null,
-      "criteria": [],
+      "support_type": "loans_and_capital",
+      "support_type_origin": "curator",
+      "status": "active",
+      "regions": [
+        "CA"
+      ],
+      "max_amount_cad": 75000,
+      "last_checked_on": "2026-12-28",
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "other",
+          "rule": {
+            "topic": "owner_profile"
+          },
+          "explanation_en": "The owner is 18 to 39 years old.",
+          "explanation_fr": "La personne propriétaire a de 18 à 39 ans.",
+          "source_url": "https://futurpreneur.ca/eligibility/"
+        },
+        {
+          "position": 2,
+          "kind": "other",
+          "rule": {
+            "topic": "owner_profile"
+          },
+          "explanation_en": "The owner is a Canadian citizen or permanent resident.",
+          "explanation_fr": "La personne propriétaire est citoyenne canadienne ou résidente permanente.",
+          "source_url": "https://futurpreneur.ca/eligibility/"
+        },
+        {
+          "position": 3,
+          "kind": "other",
+          "rule": {
+            "topic": "business_stage"
+          },
+          "explanation_en": "Your business is new or has been operating for a short time.",
+          "explanation_fr": "Votre entreprise est nouvelle ou en activité depuis peu.",
+          "source_url": "https://futurpreneur.ca/eligibility/"
+        },
+        {
+          "position": 4,
+          "kind": "other",
+          "rule": {
+            "topic": "assessment"
+          },
+          "explanation_en": "Your business plan is reviewed and approved.",
+          "explanation_fr": "Votre plan d'affaires est évalué et approuvé.",
+          "source_url": "https://futurpreneur.ca/eligibility/"
+        }
+      ],
       "source": {
         "source_key": "futurpreneur canada|futurpreneur canada core start-up program",
         "content_hash": "fb0a5cbae29ed71b53051c7b029cf91e4695827438a6e84e30f821e5ad669a7f",
@@ -7417,14 +7613,73 @@
       "official_url_en": "https://www.tradecommissioner.gc.ca/en/our-solutions/funding-financing-international-business/canexport-smes.html?utm_source=bbf-orae&utm_medium=website&utm_campaign=FTF&utm_term=business_benefits_finder-outil_recherche_aide_aux_entreprises",
       "official_url_fr": "https://www.deleguescommerciaux.gc.ca/fr/nos-solutions/soutien-financier-expansion-commerciale-international/canexport-pme.html?utm_source=bbf-orae&utm_medium=website&utm_campaign=FTF&utm_term=business_benefits_finder-outil_recherche_aide_aux_entreprises",
       "support_type": "grants_and_funding",
-      "support_type_origin": "auto",
-      "status": "listed",
+      "support_type_origin": "curator",
+      "status": "active",
       "regions": [
         "CA"
       ],
-      "max_amount_cad": null,
-      "last_checked_on": null,
-      "criteria": [],
+      "max_amount_cad": 50000,
+      "last_checked_on": "2026-12-28",
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "structure",
+          "rule": {
+            "allowed": [
+              "for_profit_corporation",
+              "limited_liability_partnership",
+              "cooperative"
+            ]
+          },
+          "explanation_en": "Your business is for-profit and is incorporated, a limited liability partnership or a co-operative.",
+          "explanation_fr": "Votre entreprise est à but lucratif et constituée en société, en société à responsabilité limitée ou en coopérative.",
+          "source_url": "https://www.tradecommissioner.gc.ca/en/our-solutions/funding-financing-international-business/canexport-smes/applicants-guide-2026-27.html"
+        },
+        {
+          "position": 2,
+          "kind": "size",
+          "rule": {
+            "min_employees": 3,
+            "max_employees": 500
+          },
+          "explanation_en": "Your business has between 3 and 500 full-time employees.",
+          "explanation_fr": "Votre entreprise compte entre 3 et 500 employés à temps plein.",
+          "source_url": "https://www.tradecommissioner.gc.ca/en/our-solutions/funding-financing-international-business/canexport-smes/applicants-guide-2026-27.html"
+        },
+        {
+          "position": 3,
+          "kind": "revenue",
+          "rule": {
+            "min_cad": 300000,
+            "max_cad": 100000000
+          },
+          "explanation_en": "Your annual revenue is between $300,000 and $100 million.",
+          "explanation_fr": "Vos revenus annuels se situent entre 300 000 $ et 100 millions $.",
+          "source_url": "https://www.tradecommissioner.gc.ca/en/our-solutions/funding-financing-international-business/canexport-smes/applicants-guide-2026-27.html"
+        },
+        {
+          "position": 4,
+          "kind": "goal",
+          "rule": {
+            "any_of": [
+              "export"
+            ]
+          },
+          "explanation_en": "You plan to enter a new international market.",
+          "explanation_fr": "Vous prévoyez percer un nouveau marché international.",
+          "source_url": "https://www.tradecommissioner.gc.ca/en/our-solutions/funding-financing-international-business/canexport-smes/applicants-guide-2026-27.html"
+        },
+        {
+          "position": 5,
+          "kind": "other",
+          "rule": {
+            "topic": "application_window"
+          },
+          "explanation_en": "Applications are accepted during an annual intake window; check the current dates on the official page.",
+          "explanation_fr": "Les demandes sont acceptées pendant une période annuelle; vérifiez les dates en vigueur sur la page officielle.",
+          "source_url": "https://www.tradecommissioner.gc.ca/en/our-solutions/funding-financing-international-business/canexport-smes/applicants-guide-2026-27.html"
+        }
+      ],
       "source": {
         "source_key": "government of canada, global affairs canada, trade commissioner service|trade commissioner service — canexport smes",
         "content_hash": "cbbbfb2cc12034f8001adbf59981f2118185d413c2bafcc8497a245598aa61b0",
@@ -8005,14 +8260,62 @@
       "official_url_en": "https://www.canada.ca/en/employment-social-development/services/funding/canada-summer-jobs.html",
       "official_url_fr": "https://www.canada.ca/fr/emploi-developpement-social/services/financement/emplois-ete-canada.html",
       "support_type": "wage_subsidies_and_internships",
-      "support_type_origin": "auto",
-      "status": "listed",
+      "support_type_origin": "curator",
+      "status": "active",
       "regions": [
         "CA"
       ],
       "max_amount_cad": null,
-      "last_checked_on": null,
-      "criteria": [],
+      "last_checked_on": "2026-12-28",
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "structure",
+          "rule": {
+            "allowed": [
+              "for_profit_corporation",
+              "unincorporated",
+              "non_profit",
+              "public_sector"
+            ]
+          },
+          "explanation_en": "Open to private businesses, not-for-profit organizations and public-sector employers.",
+          "explanation_fr": "Ouvert aux entreprises privées, aux organismes sans but lucratif et aux employeurs du secteur public.",
+          "source_url": "https://www.canada.ca/en/employment-social-development/services/funding/canada-summer-jobs/applicant-guide/who-can-apply.html"
+        },
+        {
+          "position": 2,
+          "kind": "size",
+          "rule": {
+            "max_employees": 50
+          },
+          "explanation_en": "Private-sector employers have up to 50 full-time employees.",
+          "explanation_fr": "Les employeurs du secteur privé comptent jusqu'à 50 employés à temps plein.",
+          "source_url": "https://www.canada.ca/en/employment-social-development/services/funding/canada-summer-jobs/applicant-guide/who-can-apply.html"
+        },
+        {
+          "position": 3,
+          "kind": "goal",
+          "rule": {
+            "any_of": [
+              "hire_and_train"
+            ]
+          },
+          "explanation_en": "You plan to hire young people aged 15 to 30 for the summer.",
+          "explanation_fr": "Vous prévoyez embaucher des jeunes de 15 à 30 ans pour l'été.",
+          "source_url": "https://www.canada.ca/en/employment-social-development/services/funding/canada-summer-jobs/applicant-guide/who-can-apply.html"
+        },
+        {
+          "position": 4,
+          "kind": "other",
+          "rule": {
+            "topic": "application_window"
+          },
+          "explanation_en": "Employers apply during an annual window; the window for summer 2027 closed on December 3, 2026.",
+          "explanation_fr": "Les employeurs présentent leur demande pendant une période annuelle; celle de l'été 2027 a pris fin le 3 décembre 2026.",
+          "source_url": "https://www.canada.ca/en/employment-social-development/services/funding/canada-summer-jobs/applicant-guide/who-can-apply.html"
+        }
+      ],
       "source": {
         "source_key": "government of canada, employment and social development canada, service canada|canada summer jobs program",
         "content_hash": "9bf038f6275698c26d6ffcab94255d6e9bec592610f3531ac3364723e6f8cfb5",
@@ -10682,14 +10985,49 @@
       "official_url_en": "https://www.ontario.ca/page/ontario-innovation-tax-credit",
       "official_url_fr": "https://www.ontario.ca/fr/page/credit-dimpot-linnovation-de-lontario",
       "support_type": "tax_credits",
-      "support_type_origin": "auto",
-      "status": "listed",
+      "support_type_origin": "curator",
+      "status": "active",
       "regions": [
         "ON"
       ],
       "max_amount_cad": null,
-      "last_checked_on": null,
-      "criteria": [],
+      "last_checked_on": "2026-12-28",
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "other",
+          "rule": {
+            "topic": "tax_status"
+          },
+          "explanation_en": "Available to Canadian-controlled private corporations (CCPCs).",
+          "explanation_fr": "Offert aux sociétés privées sous contrôle canadien (SPCC).",
+          "source_url": "https://www.ontario.ca/page/ontario-innovation-tax-credit"
+        },
+        {
+          "position": 2,
+          "kind": "province",
+          "rule": {
+            "regions": [
+              "ON"
+            ]
+          },
+          "explanation_en": "The research and development is carried out in Ontario.",
+          "explanation_fr": "Les travaux de recherche et de développement sont réalisés en Ontario.",
+          "source_url": "https://www.ontario.ca/page/ontario-innovation-tax-credit"
+        },
+        {
+          "position": 3,
+          "kind": "goal",
+          "rule": {
+            "any_of": [
+              "research_and_development"
+            ]
+          },
+          "explanation_en": "Your business performs R&D that qualifies for SR&ED.",
+          "explanation_fr": "Votre entreprise réalise des travaux de R-D admissibles au programme de RS&DE.",
+          "source_url": "https://www.ontario.ca/page/ontario-innovation-tax-credit"
+        }
+      ],
       "source": {
         "source_key": "government of ontario, ministry of finance|ontario innovation tax credit",
         "content_hash": "22df99a5c7aae7e4fee42d102ce11ad10e1640126e5b00fc7b9a2d930a0bfa04",
@@ -14652,14 +14990,67 @@
       "official_url_en": "https://www.ontario.ca/page/starter-company-plus",
       "official_url_fr": "https://www.ontario.ca/fr/page/entreprise-en-demarrage-plus",
       "support_type": "grants_and_funding",
-      "support_type_origin": "auto",
-      "status": "listed",
+      "support_type_origin": "curator",
+      "status": "active",
       "regions": [
         "ON"
       ],
-      "max_amount_cad": null,
-      "last_checked_on": null,
-      "criteria": [],
+      "max_amount_cad": 5000,
+      "last_checked_on": "2026-12-28",
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "province",
+          "rule": {
+            "regions": [
+              "ON"
+            ]
+          },
+          "explanation_en": "Your business is located in Ontario.",
+          "explanation_fr": "Votre entreprise est située en Ontario.",
+          "source_url": "https://www.ontario.ca/page/starter-company-plus"
+        },
+        {
+          "position": 2,
+          "kind": "other",
+          "rule": {
+            "topic": "owner_profile"
+          },
+          "explanation_en": "The owner is 18 or older.",
+          "explanation_fr": "La personne propriétaire a 18 ans ou plus.",
+          "source_url": "https://www.ontario.ca/page/starter-company-plus"
+        },
+        {
+          "position": 3,
+          "kind": "other",
+          "rule": {
+            "topic": "owner_profile"
+          },
+          "explanation_en": "The owner is a Canadian citizen or permanent resident.",
+          "explanation_fr": "La personne propriétaire est citoyenne canadienne ou résidente permanente.",
+          "source_url": "https://www.ontario.ca/page/starter-company-plus"
+        },
+        {
+          "position": 4,
+          "kind": "other",
+          "rule": {
+            "topic": "business_stage"
+          },
+          "explanation_en": "For people starting, expanding or buying a small business.",
+          "explanation_fr": "Pour les personnes qui démarrent, agrandissent ou achètent une petite entreprise.",
+          "source_url": "https://www.ontario.ca/page/starter-company-plus"
+        },
+        {
+          "position": 5,
+          "kind": "other",
+          "rule": {
+            "topic": "assessment"
+          },
+          "explanation_en": "Taking part in the required training is mandatory.",
+          "explanation_fr": "La participation à la formation obligatoire est requise.",
+          "source_url": "https://www.ontario.ca/page/starter-company-plus"
+        }
+      ],
       "source": {
         "source_key": "government of ontario, ministry of economic development, job creation and trade|starter company plus",
         "content_hash": "38d00e3d5f749a69fcfcf8fe9820498b42033437ddf7f232ccd6073e0dde1b96",
@@ -24350,7 +24741,9 @@
       "support_type": "grants_and_funding",
       "support_type_origin": "auto",
       "status": "listed",
-      "regions": [],
+      "regions": [
+        "CA"
+      ],
       "max_amount_cad": null,
       "last_checked_on": null,
       "criteria": [],
@@ -29400,7 +29793,9 @@
       "support_type": "grants_and_funding",
       "support_type_origin": "auto",
       "status": "listed",
-      "regions": [],
+      "regions": [
+        "CA"
+      ],
       "max_amount_cad": null,
       "last_checked_on": null,
       "criteria": [],
@@ -32695,11 +33090,38 @@
       "official_url_fr": "https://www.ontario.ca/fr/page/subvention-canada-ontario-pour-lemploi-scoe",
       "support_type": "grants_and_funding",
       "support_type_origin": "auto",
-      "status": "listed",
-      "regions": [],
+      "status": "needs_review",
+      "regions": [
+        "ON"
+      ],
       "max_amount_cad": null,
       "last_checked_on": null,
-      "criteria": [],
+      "criteria": [
+        {
+          "position": 1,
+          "kind": "province",
+          "rule": {
+            "regions": [
+              "ON"
+            ]
+          },
+          "explanation_en": "You are an employer in Ontario.",
+          "explanation_fr": "Vous êtes un employeur en Ontario.",
+          "source_url": "https://www.ontario.ca/page/ontario-job-grant"
+        },
+        {
+          "position": 2,
+          "kind": "goal",
+          "rule": {
+            "any_of": [
+              "hire_and_train"
+            ]
+          },
+          "explanation_en": "You plan to train current employees or new hires.",
+          "explanation_fr": "Vous prévoyez former des employés actuels ou de nouvelles recrues.",
+          "source_url": "https://www.ontario.ca/page/ontario-job-grant"
+        }
+      ],
       "source": {
         "source_key": "ministry of labour, immigration, training and skills development|canada-ontario job grant",
         "content_hash": "f28ee7ff8904b18faad2abc98c6445ccdc83ed945cf25aee12a8e3cf39fcc3ba",
@@ -34653,7 +35075,7 @@
       "official_url_fr": "https://www.ontario.ca/fr/page/programme-pour-le-developpement-regional-volet-innovation-et-competitivite-dans-le-secteur-de",
       "support_type": "grants_and_funding",
       "support_type_origin": "auto",
-      "status": "listed",
+      "status": "needs_review",
       "regions": [
         "ON"
       ],
@@ -49916,7 +50338,9 @@
       "support_type": "grants_and_funding",
       "support_type_origin": "auto",
       "status": "listed",
-      "regions": [],
+      "regions": [
+        "CA"
+      ],
       "max_amount_cad": null,
       "last_checked_on": null,
       "criteria": [],
@@ -49970,7 +50394,9 @@
       "support_type": "grants_and_funding",
       "support_type_origin": "auto",
       "status": "listed",
-      "regions": [],
+      "regions": [
+        "CA"
+      ],
       "max_amount_cad": null,
       "last_checked_on": null,
       "criteria": [],
