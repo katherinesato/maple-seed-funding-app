@@ -1,0 +1,442 @@
+"""Import of the Business Benefits Finder open dataset (ISED).
+
+The module reads the XLSX file published on the Open Government Portal and
+writes data/processed/programs.json in the structure of the approved logical
+schema (see "Maple Seed: proposta de esquema do banco de dados").
+
+The import is a pipe-and-filter process, as described in the design document:
+
+    read -> clean -> normalise -> reconcile -> write
+
+Each step is a plain function so that it can be tested without the source file.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import unicodedata
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from pathlib import Path
+
+SOURCE_NAME = "Business Benefits Finder (ISED)"
+SOURCE_URL = "https://open.canada.ca/data/en/dataset/4e75337e-70d0-4ed7-92d1-3b85192ec6b1"
+LICENCE = "Open Government Licence - Canada"
+
+# ---------------------------------------------------------------------------
+# Regions
+# ---------------------------------------------------------------------------
+
+REGIONS = [
+    {"code": "CA", "name_en": "All of Canada", "name_fr": "Tout le Canada", "parent_code": None},
+    {"code": "AB", "name_en": "Alberta", "name_fr": "Alberta", "parent_code": "CA"},
+    {"code": "BC", "name_en": "British Columbia", "name_fr": "Colombie-Britannique", "parent_code": "CA"},
+    {"code": "MB", "name_en": "Manitoba", "name_fr": "Manitoba", "parent_code": "CA"},
+    {"code": "NB", "name_en": "New Brunswick", "name_fr": "Nouveau-Brunswick", "parent_code": "CA"},
+    {"code": "NL", "name_en": "Newfoundland and Labrador", "name_fr": "Terre-Neuve-et-Labrador", "parent_code": "CA"},
+    {"code": "NS", "name_en": "Nova Scotia", "name_fr": "Nouvelle-\u00c9cosse", "parent_code": "CA"},
+    {"code": "NT", "name_en": "Northwest Territories", "name_fr": "Territoires du Nord-Ouest", "parent_code": "CA"},
+    {"code": "NU", "name_en": "Nunavut", "name_fr": "Nunavut", "parent_code": "CA"},
+    {"code": "ON", "name_en": "Ontario", "name_fr": "Ontario", "parent_code": "CA"},
+    {"code": "ON-NORTH", "name_en": "Northern Ontario", "name_fr": "Nord de l'Ontario", "parent_code": "ON"},
+    {"code": "ON-SOUTH", "name_en": "Southern and Eastern Ontario", "name_fr": "Sud et Est de l'Ontario", "parent_code": "ON"},
+    {"code": "PE", "name_en": "Prince Edward Island", "name_fr": "\u00cele-du-Prince-\u00c9douard", "parent_code": "CA"},
+    {"code": "QC", "name_en": "Quebec", "name_fr": "Qu\u00e9bec", "parent_code": "CA"},
+    {"code": "SK", "name_en": "Saskatchewan", "name_fr": "Saskatchewan", "parent_code": "CA"},
+    {"code": "YT", "name_en": "Yukon", "name_fr": "Yukon", "parent_code": "CA"},
+]
+
+# Government names as they appear in the dataset -> (level, region code)
+GOVERNMENTS = {
+    "government of canada": ("federal", "CA"),
+    "government of alberta": ("provincial", "AB"),
+    "government of british columbia": ("provincial", "BC"),
+    "government of manitoba": ("provincial", "MB"),
+    "government of new brunswick": ("provincial", "NB"),
+    "government of newfoundland and labrador": ("provincial", "NL"),
+    "government of nova scotia": ("provincial", "NS"),
+    "government of ontario": ("provincial", "ON"),
+    "government of prince edward island": ("provincial", "PE"),
+    "gouvernement du quebec": ("provincial", "QC"),
+    "government of quebec": ("provincial", "QC"),
+    "government of saskatchewan": ("provincial", "SK"),
+    "government of the northwest territories": ("territorial", "NT"),
+    "government of northwest territories": ("territorial", "NT"),
+    "government of nunavut": ("territorial", "NU"),
+    "government of yukon": ("territorial", "YT"),
+}
+
+# Entities whose programs cover a narrower or wider area than their
+# government's jurisdiction (regional development agencies, for example).
+PROGRAM_REGION_OVERRIDES = {
+    "federal economic development agency for southern ontario": ["ON-SOUTH"],
+    "federal economic development agency for northern ontario": ["ON-NORTH"],
+    "northern ontario heritage fund corporation": ["ON-NORTH"],
+    "atlantic canada opportunities agency": ["NB", "NL", "NS", "PE"],
+    "canada economic development for quebec regions": ["QC"],
+    "prairies economic development canada": ["AB", "MB", "SK"],
+    "pacific economic development canada": ["BC"],
+    "canadian northern economic development agency": ["NT", "NU", "YT"],
+}
+
+# ---------------------------------------------------------------------------
+# Support types (categories of the Business Benefits Finder)
+# ---------------------------------------------------------------------------
+
+SUPPORT_TYPES = [
+    "grants_and_funding",
+    "loans_and_capital",
+    "tax_credits",
+    "wage_subsidies_and_internships",
+    "expert_advice",
+    "partnerships_and_collaboration",
+    "researchers_and_facilities",
+    "tariff_related_support",
+    "other_support",
+]
+
+# Rules are tried in order; the first match wins. Order matters: a wage
+# subsidy is also "funding", so the more specific rule comes first.
+SUPPORT_TYPE_RULES = [
+    ("tariff_related_support", r"\btariffs?\b|\bcountermeasures?\b"),
+    ("tax_credits", r"\btax (credit|incentive|deduction|rebate|exemption)s?\b|\brefundable credit\b"),
+    ("wage_subsidies_and_internships", r"\bwage subsid|\bintern(s|ship|ships)?\b|\bhir(e|ing)\b|\bco-?op students?\b|\bapprentic|\bsummer jobs?\b|\bwork placements?\b|\byouth employment\b"),
+    ("loans_and_capital", r"\bloans?\b|\bline of credit\b|\bequity\b|\bventure capital\b|\brepayable\b|\bloan guarantees?\b"),
+    ("grants_and_funding", r"\bgrants?\b|\bfunding\b|\bcontributions?\b|\bfinancial (assistance|support)\b|\bsubsid|\bvouchers?\b|\brebates?\b|\bcost[- ]shar|\bfinancing\b|\bfunds?\b|\bmoney\b|\bpayments?\b"),
+    ("researchers_and_facilities", r"\bresearchers?\b|\bfacilit(y|ies)\b|\blaborator(y|ies)\b|\blabs?\b|\btesting\b"),
+    ("partnerships_and_collaboration", r"\bpartner(s|ship|ships|ing)?\b|\bcollaborat|\bnetworks?\b|\bconnect\b"),
+    ("expert_advice", r"\badvi(ce|sory|sors?)\b|\bmentor|\bcoach|\bguidance\b|\bconsult|\bexpertise\b|\bworkshops?\b|\btraining\b"),
+]
+
+
+def detect_support_type(summary: str | None, details: str | None = None) -> str:
+    """Return the support type suggested by the program's English text.
+
+    The short description is tried first because it names the support in a few
+    words ("Loan to grow a business"); the title and long description are the
+    fallback.
+    """
+    for text in (summary, details):
+        t = (text or "").lower()
+        for kind, pattern in SUPPORT_TYPE_RULES:
+            if re.search(pattern, t):
+                return kind
+    return "other_support"
+
+
+# ---------------------------------------------------------------------------
+# Normalisation and keys
+# ---------------------------------------------------------------------------
+
+
+def clean(value) -> str | None:
+    """Trim a cell and collapse inner whitespace; empty cells become None."""
+    if value is None:
+        return None
+    text = " ".join(str(value).split())
+    return text or None
+
+
+def normalize(text: str | None) -> str:
+    """Lower case, no accents, single spaces. Used to build reconciliation keys."""
+    if not text:
+        return ""
+    decomposed = unicodedata.normalize("NFKD", text)
+    no_accents = "".join(c for c in decomposed if not unicodedata.combining(c))
+    return " ".join(no_accents.lower().split())
+
+
+def make_source_key(organization_en: str, title_en: str) -> str:
+    """Key that recognises the same program in a later version of the file."""
+    return f"{normalize(organization_en)}|{normalize(title_en)}"
+
+
+def make_slug(title: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", normalize(title)).strip("-")
+    return slug[:80].rstrip("-") or "program"
+
+
+CONTENT_FIELDS = [
+    "title_en", "title_fr", "summary_en", "summary_fr",
+    "description_en", "description_fr", "official_url_en", "official_url_fr",
+]
+
+
+def content_hash(record: dict) -> str:
+    """Fingerprint of the published content; a change sends Active programs back to review."""
+    joined = "\u241f".join(record.get(f) or "" for f in CONTENT_FIELDS)
+    return hashlib.sha256(joined.encode("utf-8")).hexdigest()
+
+
+# ---------------------------------------------------------------------------
+# Providers
+# ---------------------------------------------------------------------------
+
+
+def parse_provider(organization_en: str, organization_fr: str | None) -> dict:
+    """Split "Government of Canada, National Research Council Canada" into a provider.
+
+    Government entities are classified automatically. Any other entity keeps
+    level "unknown" and no jurisdiction until a curator classifies it.
+    """
+    org_en = clean(organization_en) or ""
+    org_fr = clean(organization_fr) or org_en
+    head, _, rest = org_en.partition(",")
+    government = GOVERNMENTS.get(normalize(head))
+    if government:
+        level, region = government
+        name_en = rest.strip() or head.strip()
+        _, _, rest_fr = org_fr.partition(",")
+        name_fr = rest_fr.strip() or org_fr.split(",")[0].strip()
+    else:
+        level, region = "unknown", None
+        name_en, name_fr = org_en, org_fr
+    return {
+        "source_name": org_en,
+        "name_en": name_en,
+        "name_fr": name_fr,
+        "level": level,
+        "region_code": region,
+    }
+
+
+def program_regions(provider: dict) -> list[str]:
+    """Regions where a provider's programs apply (empty until the curator classifies it)."""
+    override = PROGRAM_REGION_OVERRIDES.get(normalize(provider["name_en"]))
+    if override:
+        return list(override)
+    return [provider["region_code"]] if provider["region_code"] else []
+
+
+# ---------------------------------------------------------------------------
+# Reading the source file
+# ---------------------------------------------------------------------------
+
+COLUMNS = {
+    "title - english": "title_en",
+    "title - french": "title_fr",
+    "short description - english": "summary_en",
+    "short description - french": "summary_fr",
+    "long description - english": "description_en",
+    "long description - french": "description_fr",
+    "organization - english": "organization_en",
+    "organization - french": "organization_fr",
+    "organization url - english": "official_url_en",
+    "organization url - french": "official_url_fr",
+}
+
+
+def read_rows(path: Path) -> list[dict]:
+    """Read the dataset into dictionaries keyed by the schema's column names."""
+    from openpyxl import load_workbook  # imported here so the tests do not need it
+
+    sheet = load_workbook(path, read_only=True).worksheets[0]
+    rows = sheet.iter_rows(values_only=True)
+    header = [normalize(clean(h)) for h in next(rows)]
+    keys = [COLUMNS.get(h) for h in header]
+    missing = set(COLUMNS.values()) - set(k for k in keys if k)
+    if missing:
+        raise ValueError(f"Columns missing from the source file: {sorted(missing)}")
+    records = []
+    for number, values in enumerate(rows, start=2):
+        record = {k: clean(v) for k, v in zip(keys, values) if k}
+        record["row_number"] = number
+        records.append(record)
+    return records
+
+
+def is_header_repeat(record: dict) -> bool:
+    """The file repeats its header in French on the second line ("Titre - Anglais")."""
+    return normalize(record.get("title_en")).startswith("titre - ")
+
+
+# ---------------------------------------------------------------------------
+# Building the catalogue
+# ---------------------------------------------------------------------------
+
+
+@dataclass
+class ImportReport:
+    rows_read: int = 0
+    rows_new: int = 0
+    rows_changed: int = 0
+    rows_unchanged: int = 0
+    rows_missing: int = 0
+    duplicates: list | None = None
+    invalid: list | None = None
+
+
+def build_catalogue(records: list[dict], previous: dict | None, file_info: dict) -> tuple[dict, ImportReport]:
+    """Turn source records into the programs.json structure.
+
+    `previous` is the last programs.json, if any. Program and provider ids are
+    reused through the source key, so ids never change between imports.
+    """
+    report = ImportReport(duplicates=[], invalid=[])
+    prev_programs = {p["source"]["source_key"]: p for p in (previous or {}).get("programs", [])}
+    prev_providers = {p["source_name"]: p for p in (previous or {}).get("providers", [])}
+    next_program_id = max((p["id"] for p in prev_programs.values()), default=0) + 1
+    next_provider_id = max((p["id"] for p in prev_providers.values()), default=0) + 1
+
+    providers: dict[str, dict] = {}
+    programs: list[dict] = []
+    seen_keys: set[str] = set()
+    slugs: set[str] = set()
+
+    for record in records:
+        if is_header_repeat(record):
+            continue
+        report.rows_read += 1
+        if not record.get("title_en") or not record.get("organization_en"):
+            report.invalid.append(record["row_number"])
+            continue
+        key = make_source_key(record["organization_en"], record["title_en"])
+        if key in seen_keys:
+            report.duplicates.append(record["row_number"])
+            continue
+        seen_keys.add(key)
+
+        # Provider: reuse the previous record (and any curator classification).
+        org = record["organization_en"]
+        if org not in providers:
+            if org in prev_providers:
+                providers[org] = prev_providers[org]
+            else:
+                providers[org] = {"id": next_provider_id, **parse_provider(org, record.get("organization_fr")), "website_url": None}
+                next_provider_id += 1
+        provider = providers[org]
+
+        fields = {f: record.get(f) for f in CONTENT_FIELDS}
+        digest = content_hash(fields)
+        old = prev_programs.get(key)
+
+        if old is None:
+            status = "listed"
+            program_id = next_program_id
+            next_program_id += 1
+            report.rows_new += 1
+            support_type = detect_support_type(fields["summary_en"], " ".join(filter(None, [fields["title_en"], fields["description_en"]])))
+            support_origin = "auto"
+            regions = program_regions(provider)
+            extra = {"max_amount_cad": None, "last_checked_on": None, "criteria": []}
+        else:
+            program_id = old["id"]
+            status = old["status"]
+            support_type, support_origin = old["support_type"], old["support_type_origin"]
+            regions = old["regions"]
+            extra = {k: old.get(k) for k in ("max_amount_cad", "last_checked_on")}
+            extra["criteria"] = old.get("criteria", [])
+            if old["source"]["content_hash"] != digest:
+                report.rows_changed += 1
+                if status == "active":
+                    status = "needs_review"
+            else:
+                report.rows_unchanged += 1
+            if status == "closed":
+                status = "needs_review"  # reopened in the source data
+
+        slug = old["slug"] if old else make_slug(fields["title_en"])
+        base, n = slug, 2
+        while slug in slugs:
+            slug = f"{base}-{n}"
+            n += 1
+        slugs.add(slug)
+
+        programs.append({
+            "id": program_id,
+            "slug": slug,
+            "provider_id": provider["id"],
+            **fields,
+            "support_type": support_type,
+            "support_type_origin": support_origin,
+            "status": status,
+            "regions": regions,
+            **extra,
+            "source": {"source_key": key, "content_hash": digest, "row_number": record["row_number"]},
+        })
+
+    # Programs that left the source file go back to review; the curator decides.
+    for key, old in prev_programs.items():
+        if key not in seen_keys:
+            report.rows_missing += 1
+            if old["status"] in ("active", "listed"):
+                old = {**old, "status": "needs_review"}
+            programs.append(old)
+            if old["provider_id"] not in {p["id"] for p in providers.values()}:
+                prov = next((p for p in prev_providers.values() if p["id"] == old["provider_id"]), None)
+                if prov:
+                    providers[prov["source_name"]] = prov
+
+    programs.sort(key=lambda p: p["id"])
+    catalogue = {
+        "import_run": {
+            "source_name": SOURCE_NAME,
+            "source_url": SOURCE_URL,
+            "licence": LICENCE,
+            **file_info,
+            "imported_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "rows_read": report.rows_read,
+            "rows_new": report.rows_new,
+            "rows_changed": report.rows_changed,
+            "rows_unchanged": report.rows_unchanged,
+            "rows_missing": report.rows_missing,
+            "duplicate_rows": report.duplicates,
+            "invalid_rows": report.invalid,
+        },
+        "regions": REGIONS,
+        "providers": sorted(providers.values(), key=lambda p: p["id"]),
+        "programs": programs,
+    }
+    return catalogue, report
+
+
+# ---------------------------------------------------------------------------
+# Command line
+# ---------------------------------------------------------------------------
+
+
+def file_info(path: Path) -> dict:
+    digest = hashlib.sha256(path.read_bytes()).hexdigest()
+    match = re.search(r"(\d{4})_(\d{2})", path.name)
+    published = f"{match.group(1)}-{match.group(2)}" if match else None
+    return {"file_name": path.name, "file_sha256": digest, "published_on": published}
+
+
+def latest_source_file(raw_dir: Path) -> Path:
+    files = sorted(raw_dir.glob("*.xlsx"))
+    files = [f for f in files if not f.name.startswith("~$")]
+    if not files:
+        raise FileNotFoundError(f"No .xlsx file found in {raw_dir}")
+    return files[-1]
+
+
+def run(repo_root: Path) -> ImportReport:
+    source = latest_source_file(repo_root / "data" / "raw")
+    output = repo_root / "data" / "processed" / "programs.json"
+    previous = json.loads(output.read_text(encoding="utf-8")) if output.exists() else None
+    info = file_info(source)
+    if previous and previous["import_run"].get("file_sha256") == info["file_sha256"]:
+        print(f"{source.name} was already imported. Nothing to do.")
+        return ImportReport(duplicates=[], invalid=[])
+    catalogue, report = build_catalogue(read_rows(source), previous, info)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(catalogue, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    by_level: dict[str, int] = {}
+    for p in catalogue["providers"]:
+        by_level[p["level"]] = by_level.get(p["level"], 0) + 1
+    by_type: dict[str, int] = {}
+    for p in catalogue["programs"]:
+        by_type[p["support_type"]] = by_type.get(p["support_type"], 0) + 1
+
+    print(f"Source: {source.name}")
+    print(f"Rows read: {report.rows_read} | new: {report.rows_new} | changed: {report.rows_changed} | "
+          f"unchanged: {report.rows_unchanged} | missing from file: {report.rows_missing}")
+    print(f"Duplicate rows skipped: {report.duplicates or 'none'} | invalid rows: {report.invalid or 'none'}")
+    print(f"Programs written: {len(catalogue['programs'])} | providers: {len(catalogue['providers'])}")
+    print("Providers by level: " + ", ".join(f"{k} {v}" for k, v in sorted(by_level.items())))
+    print("Programs by support type (automatic): " + ", ".join(f"{k} {v}" for k, v in sorted(by_type.items())))
+    print(f"Written to {output}")
+    return report

@@ -30,5 +30,5 @@ echo Rodando os testes ...
 cd backend
 "..\.venv\Scripts\python.exe" -m pytest
 echo.
-echo Pronto. Se apareceu "1 passed" em verde, o ambiente esta funcionando.
+echo Pronto. Se apareceu "passed" em verde e nenhum "failed", o ambiente esta funcionando.
 pause
