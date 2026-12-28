@@ -9,6 +9,10 @@ The import is a pipe-and-filter process, as described in the design document:
     read -> clean -> normalise -> reconcile -> write
 
 Each step is a plain function so that it can be tested without the source file.
+
+Curator decisions (status, criteria, corrected support types, provider
+classifications) are kept in data/curated/reviews.json and applied on every
+run, so a new import never overwrites a review.
 """
 
 from __future__ import annotations
@@ -153,9 +157,17 @@ def make_source_key(organization_en: str, title_en: str) -> str:
     return f"{normalize(organization_en)}|{normalize(title_en)}"
 
 
-def make_slug(title: str) -> str:
+SLUG_LIMIT = 80
+
+
+def make_slug(title: str, limit: int = SLUG_LIMIT) -> str:
+    """URL-safe name for the program page, cut at a word boundary when too long."""
     slug = re.sub(r"[^a-z0-9]+", "-", normalize(title)).strip("-")
-    return slug[:80].rstrip("-") or "program"
+    if len(slug) > limit:
+        cut = slug[: limit + 1]
+        # Keep whole words: drop the last, partial word unless there is only one.
+        slug = cut.rsplit("-", 1)[0] if "-" in cut else slug[:limit]
+    return slug.strip("-") or "program"
 
 
 CONTENT_FIELDS = [
@@ -253,6 +265,119 @@ def is_header_repeat(record: dict) -> bool:
 
 
 # ---------------------------------------------------------------------------
+# Curator reviews (data/curated/reviews.json)
+# ---------------------------------------------------------------------------
+#
+# The import never stores a curator's decision in programs.json directly.
+# Decisions live in their own file, keyed by the same source key the import
+# uses, and are applied on every run. programs.json can therefore be deleted
+# and rebuilt at any time from data/raw and data/curated without losing work.
+
+STATUSES = ["listed", "needs_review", "active", "closed"]
+PROVIDER_LEVELS = ["federal", "provincial", "territorial", "municipal", "non_profit", "private", "unknown"]
+CRITERION_KINDS = ["province", "sector", "size", "revenue", "structure", "goal"]
+REGION_CODES = {r["code"] for r in REGIONS}
+
+PROGRAM_REVIEW_FIELDS = {
+    "status", "support_type", "regions", "max_amount_cad", "last_checked_on",
+    "criteria", "reviewed_content_hash", "note",
+}
+PROVIDER_REVIEW_FIELDS = {"name_en", "name_fr", "level", "region_code", "website_url", "note"}
+CRITERION_FIELDS = {"kind", "rule", "explanation_en", "explanation_fr", "source_url"}
+
+EMPTY_REVIEWS = {"providers": {}, "programs": {}}
+
+
+class ReviewError(ValueError):
+    """A curator review that cannot be applied. The import stops and names it."""
+
+
+def validate_reviews(reviews: dict) -> None:
+    """Check the reviews file before anything is written. Every problem is listed at once."""
+    problems = []
+    for name, review in reviews.get("providers", {}).items():
+        where = f'provider "{name}"'
+        unknown = set(review) - PROVIDER_REVIEW_FIELDS
+        if unknown:
+            problems.append(f"{where}: unknown fields {sorted(unknown)}")
+        if "level" in review and review["level"] not in PROVIDER_LEVELS:
+            problems.append(f"{where}: level must be one of {PROVIDER_LEVELS}")
+        if review.get("region_code") not in (None, *REGION_CODES):
+            problems.append(f"{where}: unknown region code {review['region_code']!r}")
+    for key, review in reviews.get("programs", {}).items():
+        where = f'program "{key}"'
+        unknown = set(review) - PROGRAM_REVIEW_FIELDS
+        if unknown:
+            problems.append(f"{where}: unknown fields {sorted(unknown)}")
+        status = review.get("status")
+        if status is not None and status not in STATUSES:
+            problems.append(f"{where}: status must be one of {STATUSES}")
+        if "support_type" in review and review["support_type"] not in SUPPORT_TYPES:
+            problems.append(f"{where}: support_type must be one of {SUPPORT_TYPES}")
+        bad_regions = [r for r in review.get("regions", []) if r not in REGION_CODES]
+        if bad_regions:
+            problems.append(f"{where}: unknown region codes {bad_regions}")
+        for i, criterion in enumerate(review.get("criteria", []), start=1):
+            unknown = set(criterion) - CRITERION_FIELDS
+            if unknown:
+                problems.append(f"{where}, criterion {i}: unknown fields {sorted(unknown)}")
+            if criterion.get("kind") not in CRITERION_KINDS:
+                problems.append(f"{where}, criterion {i}: kind must be one of {CRITERION_KINDS}")
+            if not isinstance(criterion.get("rule"), dict) or not criterion["rule"]:
+                problems.append(f"{where}, criterion {i}: rule must be a non-empty object")
+            if not criterion.get("explanation_en") or not criterion.get("explanation_fr"):
+                problems.append(f"{where}, criterion {i}: explanation_en and explanation_fr are required")
+        if status == "active":
+            if not review.get("criteria"):
+                problems.append(f"{where}: an active program needs at least one criterion")
+            if not review.get("last_checked_on"):
+                problems.append(f"{where}: an active program needs last_checked_on (YYYY-MM-DD)")
+    if problems:
+        raise ReviewError("The reviews file has problems:\n  - " + "\n  - ".join(problems))
+
+
+def resolve_status(review: dict | None, current_hash: str, in_file: bool) -> str:
+    """Status of a program from the curator's decision and the latest source file.
+
+    - Without a decision, a program is Listed, or Needs review if it left the file.
+    - A decision made on text that has since changed is sent back to Needs review.
+    - Closed stays Closed unless the program's text changes.
+    """
+    status = (review or {}).get("status")
+    if status is None:
+        return "listed" if in_file else "needs_review"
+    reviewed_hash = review.get("reviewed_content_hash")
+    text_changed = reviewed_hash is not None and reviewed_hash != current_hash
+    if status == "closed":
+        return "needs_review" if (in_file and text_changed) else "closed"
+    if not in_file or text_changed:
+        return "needs_review"
+    return status
+
+
+def apply_provider_review(provider: dict, review: dict | None) -> dict:
+    if not review:
+        return provider
+    fields = {k: v for k, v in review.items() if k != "note"}
+    return {**provider, **fields, "classified_by": "curator"}
+
+
+def apply_program_review(program: dict, review: dict | None) -> dict:
+    """Copy the curator's values over the automatic ones."""
+    if not review:
+        return program
+    out = dict(program)
+    if "support_type" in review:
+        out["support_type"], out["support_type_origin"] = review["support_type"], "curator"
+    for field in ("regions", "max_amount_cad", "last_checked_on"):
+        if field in review:
+            out[field] = review[field]
+    if "criteria" in review:
+        out["criteria"] = [{"position": i, **c} for i, c in enumerate(review["criteria"], start=1)]
+    return out
+
+
+# ---------------------------------------------------------------------------
 # Building the catalogue
 # ---------------------------------------------------------------------------
 
@@ -266,15 +391,30 @@ class ImportReport:
     rows_missing: int = 0
     duplicates: list | None = None
     invalid: list | None = None
+    reviews_applied: int = 0
+    reviews_unmatched: list | None = None
+    reviews_stamped: list | None = None
+    sent_to_review: list | None = None
 
 
-def build_catalogue(records: list[dict], previous: dict | None, file_info: dict) -> tuple[dict, ImportReport]:
-    """Turn source records into the programs.json structure.
+def build_catalogue(records: list[dict], previous: dict | None, file_info: dict,
+                    reviews: dict | None = None) -> tuple[dict, ImportReport]:
+    """Turn source records and curator reviews into the programs.json structure.
 
-    `previous` is the last programs.json, if any. Program and provider ids are
-    reused through the source key, so ids never change between imports.
+    `previous` is the last programs.json, if any. It is used only to keep ids
+    and slugs stable and to count what changed; every other value is derived
+    again from the source file and from `reviews`.
+
+    Reviews that have no `reviewed_content_hash` yet are stamped with the
+    current hash (the curator has just approved this text); the stamped keys
+    are listed in the report so the caller can save the reviews file.
     """
-    report = ImportReport(duplicates=[], invalid=[])
+    reviews = reviews or EMPTY_REVIEWS
+    validate_reviews(reviews)
+    provider_reviews = reviews.get("providers", {})
+    program_reviews = reviews.get("programs", {})
+
+    report = ImportReport(duplicates=[], invalid=[], reviews_unmatched=[], reviews_stamped=[], sent_to_review=[])
     prev_programs = {p["source"]["source_key"]: p for p in (previous or {}).get("programs", [])}
     prev_providers = {p["source_name"]: p for p in (previous or {}).get("providers", [])}
     next_program_id = max((p["id"] for p in prev_programs.values()), default=0) + 1
@@ -284,6 +424,32 @@ def build_catalogue(records: list[dict], previous: dict | None, file_info: dict)
     programs: list[dict] = []
     seen_keys: set[str] = set()
     slugs: set[str] = set()
+
+    def provider_for(source_name: str, organization_fr: str | None) -> dict:
+        nonlocal next_provider_id
+        if source_name not in providers:
+            old = prev_providers.get(source_name)
+            if old:
+                provider_id = old["id"]
+            else:
+                provider_id, next_provider_id = next_provider_id, next_provider_id + 1
+            base = {"id": provider_id, **parse_provider(source_name, organization_fr),
+                    "website_url": None, "classified_by": "auto"}
+            providers[source_name] = apply_provider_review(base, provider_reviews.get(source_name))
+        return providers[source_name]
+
+    def finish(program: dict, key: str, in_file: bool) -> dict:
+        review = program_reviews.get(key)
+        if review:
+            report.reviews_applied += 1
+            if review.get("status") and "reviewed_content_hash" not in review:
+                review["reviewed_content_hash"] = program["source"]["content_hash"]
+                report.reviews_stamped.append(key)
+        program = apply_program_review(program, review)
+        program["status"] = resolve_status(review, program["source"]["content_hash"], in_file)
+        if review and review.get("status") not in (None, program["status"]):
+            report.sent_to_review.append(key)
+        return program
 
     for record in records:
         if is_header_repeat(record):
@@ -298,44 +464,20 @@ def build_catalogue(records: list[dict], previous: dict | None, file_info: dict)
             continue
         seen_keys.add(key)
 
-        # Provider: reuse the previous record (and any curator classification).
-        org = record["organization_en"]
-        if org not in providers:
-            if org in prev_providers:
-                providers[org] = prev_providers[org]
-            else:
-                providers[org] = {"id": next_provider_id, **parse_provider(org, record.get("organization_fr")), "website_url": None}
-                next_provider_id += 1
-        provider = providers[org]
-
+        provider = provider_for(record["organization_en"], record.get("organization_fr"))
         fields = {f: record.get(f) for f in CONTENT_FIELDS}
         digest = content_hash(fields)
         old = prev_programs.get(key)
 
         if old is None:
-            status = "listed"
-            program_id = next_program_id
-            next_program_id += 1
+            program_id, next_program_id = next_program_id, next_program_id + 1
             report.rows_new += 1
-            support_type = detect_support_type(fields["summary_en"], " ".join(filter(None, [fields["title_en"], fields["description_en"]])))
-            support_origin = "auto"
-            regions = program_regions(provider)
-            extra = {"max_amount_cad": None, "last_checked_on": None, "criteria": []}
         else:
             program_id = old["id"]
-            status = old["status"]
-            support_type, support_origin = old["support_type"], old["support_type_origin"]
-            regions = old["regions"]
-            extra = {k: old.get(k) for k in ("max_amount_cad", "last_checked_on")}
-            extra["criteria"] = old.get("criteria", [])
             if old["source"]["content_hash"] != digest:
                 report.rows_changed += 1
-                if status == "active":
-                    status = "needs_review"
             else:
                 report.rows_unchanged += 1
-            if status == "closed":
-                status = "needs_review"  # reopened in the source data
 
         slug = old["slug"] if old else make_slug(fields["title_en"])
         base, n = slug, 2
@@ -344,30 +486,40 @@ def build_catalogue(records: list[dict], previous: dict | None, file_info: dict)
             n += 1
         slugs.add(slug)
 
-        programs.append({
+        program = {
             "id": program_id,
             "slug": slug,
             "provider_id": provider["id"],
             **fields,
-            "support_type": support_type,
-            "support_type_origin": support_origin,
-            "status": status,
-            "regions": regions,
-            **extra,
-            "source": {"source_key": key, "content_hash": digest, "row_number": record["row_number"]},
-        })
+            "support_type": detect_support_type(
+                fields["summary_en"], " ".join(filter(None, [fields["title_en"], fields["description_en"]]))),
+            "support_type_origin": "auto",
+            "status": "listed",
+            "regions": program_regions(provider),
+            "max_amount_cad": None,
+            "last_checked_on": None,
+            "criteria": [],
+            "source": {"source_key": key, "content_hash": digest, "row_number": record["row_number"],
+                       "in_latest_file": True},
+        }
+        programs.append(finish(program, key, in_file=True))
 
-    # Programs that left the source file go back to review; the curator decides.
+    # Programs that left the source file are kept, so their ids and pages stay
+    # valid, and go to Needs review unless the curator has closed them.
     for key, old in prev_programs.items():
-        if key not in seen_keys:
-            report.rows_missing += 1
-            if old["status"] in ("active", "listed"):
-                old = {**old, "status": "needs_review"}
-            programs.append(old)
-            if old["provider_id"] not in {p["id"] for p in providers.values()}:
-                prov = next((p for p in prev_providers.values() if p["id"] == old["provider_id"]), None)
-                if prov:
-                    providers[prov["source_name"]] = prov
+        if key in seen_keys:
+            continue
+        report.rows_missing += 1
+        prov = next((p for p in prev_providers.values() if p["id"] == old["provider_id"]), None)
+        if prov and prov["source_name"] not in providers:
+            provider_for(prov["source_name"], prov.get("name_fr"))
+        program = {**old, "source": {**old["source"], "in_latest_file": False}}
+        slugs.add(program["slug"])
+        programs.append(finish(program, key, in_file=False))
+
+    known = seen_keys | set(prev_programs)
+    report.reviews_unmatched = sorted(k for k in program_reviews if k not in known)
+    report.reviews_unmatched += sorted(f"provider: {n}" for n in provider_reviews if n not in providers)
 
     programs.sort(key=lambda p: p["id"])
     catalogue = {
@@ -384,6 +536,7 @@ def build_catalogue(records: list[dict], previous: dict | None, file_info: dict)
             "rows_missing": report.rows_missing,
             "duplicate_rows": report.duplicates,
             "invalid_rows": report.invalid,
+            "reviews_applied": report.reviews_applied,
         },
         "regions": REGIONS,
         "providers": sorted(providers.values(), key=lambda p: p["id"]),
@@ -397,11 +550,14 @@ def build_catalogue(records: list[dict], previous: dict | None, file_info: dict)
 # ---------------------------------------------------------------------------
 
 
+def sha256_of(path: Path) -> str | None:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
+
+
 def file_info(path: Path) -> dict:
-    digest = hashlib.sha256(path.read_bytes()).hexdigest()
     match = re.search(r"(\d{4})_(\d{2})", path.name)
     published = f"{match.group(1)}-{match.group(2)}" if match else None
-    return {"file_name": path.name, "file_sha256": digest, "published_on": published}
+    return {"file_name": path.name, "file_sha256": sha256_of(path), "published_on": published}
 
 
 def latest_source_file(raw_dir: Path) -> Path:
@@ -412,24 +568,52 @@ def latest_source_file(raw_dir: Path) -> Path:
     return files[-1]
 
 
+def load_reviews(path: Path) -> dict:
+    if not path.exists():
+        return {"providers": {}, "programs": {}}
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data.setdefault("providers", {})
+    data.setdefault("programs", {})
+    return data
+
+
+def write_json(path: Path, data: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def run(repo_root: Path) -> ImportReport:
     source = latest_source_file(repo_root / "data" / "raw")
+    reviews_path = repo_root / "data" / "curated" / "reviews.json"
     output = repo_root / "data" / "processed" / "programs.json"
     previous = json.loads(output.read_text(encoding="utf-8")) if output.exists() else None
-    info = file_info(source)
-    if previous and previous["import_run"].get("file_sha256") == info["file_sha256"]:
-        print(f"{source.name} was already imported. Nothing to do.")
+    info = {**file_info(source), "reviews_sha256": sha256_of(reviews_path)}
+
+    if previous and all(previous["import_run"].get(k) == info[k] for k in ("file_sha256", "reviews_sha256")):
+        print(f"{source.name} and the reviews file were already imported. Nothing to do.")
         return ImportReport(duplicates=[], invalid=[])
-    catalogue, report = build_catalogue(read_rows(source), previous, info)
-    output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(json.dumps(catalogue, ensure_ascii=False, indent=2), encoding="utf-8")
+
+    reviews = load_reviews(reviews_path)
+    try:
+        catalogue, report = build_catalogue(read_rows(source), previous, info, reviews)
+    except ReviewError as error:
+        print(error)
+        print("Nothing was written. Correct data/curated/reviews.json and run the import again.")
+        raise SystemExit(1)
+
+    if report.reviews_stamped:
+        write_json(reviews_path, reviews)
+        catalogue["import_run"]["reviews_sha256"] = sha256_of(reviews_path)
+    write_json(output, catalogue)
 
     by_level: dict[str, int] = {}
     for p in catalogue["providers"]:
         by_level[p["level"]] = by_level.get(p["level"], 0) + 1
     by_type: dict[str, int] = {}
+    by_status: dict[str, int] = {}
     for p in catalogue["programs"]:
         by_type[p["support_type"]] = by_type.get(p["support_type"], 0) + 1
+        by_status[p["status"]] = by_status.get(p["status"], 0) + 1
 
     print(f"Source: {source.name}")
     print(f"Rows read: {report.rows_read} | new: {report.rows_new} | changed: {report.rows_changed} | "
@@ -437,6 +621,18 @@ def run(repo_root: Path) -> ImportReport:
     print(f"Duplicate rows skipped: {report.duplicates or 'none'} | invalid rows: {report.invalid or 'none'}")
     print(f"Programs written: {len(catalogue['programs'])} | providers: {len(catalogue['providers'])}")
     print("Providers by level: " + ", ".join(f"{k} {v}" for k, v in sorted(by_level.items())))
-    print("Programs by support type (automatic): " + ", ".join(f"{k} {v}" for k, v in sorted(by_type.items())))
+    print("Programs by support type: " + ", ".join(f"{k} {v}" for k, v in sorted(by_type.items())))
+    print("Programs by status: " + ", ".join(f"{k} {v}" for k, v in sorted(by_status.items())))
+    print(f"Curator reviews applied: {report.reviews_applied}")
+    if report.reviews_stamped:
+        print(f"Reviews confirmed against the current text: {len(report.reviews_stamped)} (saved in reviews.json)")
+    if report.sent_to_review:
+        print("Sent back to Needs review because the source changed:")
+        for key in report.sent_to_review:
+            print(f"  - {key}")
+    if report.reviews_unmatched:
+        print("Reviews that match nothing in the catalogue (check the key):")
+        for key in report.reviews_unmatched:
+            print(f"  - {key}")
     print(f"Written to {output}")
     return report

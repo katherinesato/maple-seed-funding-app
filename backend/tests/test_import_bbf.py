@@ -1,6 +1,9 @@
 """Unit tests for the Business Benefits Finder import (no source file needed)."""
 
+import pytest
+
 from data_import.bbf import (
+    ReviewError,
     build_catalogue,
     detect_support_type,
     make_slug,
@@ -40,6 +43,14 @@ def test_source_key_ignores_case_accents_and_spacing():
 
 def test_slug_is_url_safe():
     assert make_slug("Scientific Research & Experimental Development (SR&ED)") == "scientific-research-experimental-development-sr-ed"
+
+
+def test_long_slug_is_cut_between_words():
+    title = "Northern Indigenous Economic Opportunities Program Entrepreneurship and Business Development"
+    slug = make_slug(title, limit=40)
+    assert slug == "northern-indigenous-economic"
+    assert len(slug) <= 40
+    assert make_slug("Supercalifragilistic", limit=10) == "supercalif"
 
 
 # --- providers ---------------------------------------------------------------
@@ -109,17 +120,89 @@ def test_ids_are_kept_between_imports():
     assert {p["title_en"]: p["id"] for p in second["programs"]} == ids
 
 
-def test_changed_active_program_returns_to_review():
-    first, _ = build_catalogue([record("Program A")], None, INFO)
-    first["programs"][0]["status"] = "active"
-    second, report = build_catalogue([record("Program A", summary_en="New wording")], first, INFO)
-    assert second["programs"][0]["status"] == "needs_review"
-    assert report.rows_changed == 1
-
-
 def test_program_missing_from_new_file_goes_to_review():
     first, _ = build_catalogue([record("Program A"), record("Program B", row=3)], None, INFO)
     second, report = build_catalogue([record("Program A")], first, INFO)
     statuses = {p["title_en"]: p["status"] for p in second["programs"]}
     assert statuses["Program B"] == "needs_review"
     assert report.rows_missing == 1
+
+
+# --- curator reviews -------------------------------------------------------------
+
+KEY_A = make_source_key("Government of Canada, National Research Council Canada", "Program A")
+
+CRITERION = {
+    "kind": "province", "rule": {"regions": ["ON"]},
+    "explanation_en": "Your business must be in Ontario.",
+    "explanation_fr": "Votre entreprise doit \u00eatre en Ontario.",
+}
+
+
+def active_review(**extra):
+    review = {"status": "active", "criteria": [CRITERION], "last_checked_on": "2026-12-28"}
+    review.update(extra)
+    return {"providers": {}, "programs": {KEY_A: review}}
+
+
+def test_review_makes_a_program_active_and_records_the_text_it_approved():
+    reviews = active_review(support_type="grants_and_funding", max_amount_cad=50000)
+    catalogue, report = build_catalogue([record("Program A")], None, INFO, reviews)
+    program = catalogue["programs"][0]
+    assert program["status"] == "active"
+    assert program["support_type_origin"] == "curator"
+    assert program["max_amount_cad"] == 50000
+    assert program["criteria"][0]["position"] == 1
+    assert reviews["programs"][KEY_A]["reviewed_content_hash"] == program["source"]["content_hash"]
+    assert report.reviews_stamped == [KEY_A]
+
+
+def test_changed_text_sends_an_active_program_back_to_review():
+    reviews = active_review()
+    first, _ = build_catalogue([record("Program A")], None, INFO, reviews)
+    second, report = build_catalogue([record("Program A", summary_en="New wording")], first, INFO, reviews)
+    assert second["programs"][0]["status"] == "needs_review"
+    assert report.rows_changed == 1
+    assert report.sent_to_review == [KEY_A]
+
+
+def test_reviews_survive_a_rebuild_from_scratch():
+    reviews = active_review()
+    build_catalogue([record("Program A")], None, INFO, reviews)
+    rebuilt, _ = build_catalogue([record("Program A")], None, INFO, reviews)
+    assert rebuilt["programs"][0]["status"] == "active"
+
+
+def test_closed_program_stays_closed_when_it_leaves_the_file():
+    reviews = {"providers": {}, "programs": {KEY_A: {"status": "closed"}}}
+    first, _ = build_catalogue([record("Program A"), record("Program B", row=3)], None, INFO, reviews)
+    second, _ = build_catalogue([record("Program B")], first, INFO, reviews)
+    statuses = {p["title_en"]: p["status"] for p in second["programs"]}
+    assert statuses == {"Program A": "closed", "Program B": "listed"}
+
+
+def test_provider_review_classifies_the_provider_and_its_programs():
+    org = "Futurpreneur Canada"
+    reviews = {"providers": {org: {"level": "non_profit", "region_code": "CA"}}, "programs": {}}
+    catalogue, _ = build_catalogue([record("Start-up loan", org=org)], None, INFO, reviews)
+    provider = catalogue["providers"][0]
+    assert (provider["level"], provider["classified_by"]) == ("non_profit", "curator")
+    assert catalogue["programs"][0]["regions"] == ["CA"]
+
+
+def test_review_that_matches_nothing_is_reported():
+    reviews = {"providers": {}, "programs": {"nobody|nothing": {"status": "closed"}}}
+    _, report = build_catalogue([record("Program A")], None, INFO, reviews)
+    assert report.reviews_unmatched == ["nobody|nothing"]
+
+
+def test_invalid_review_stops_the_import_and_names_every_problem():
+    reviews = {"providers": {}, "programs": {KEY_A: {
+        "status": "active", "support_type": "gift",
+        "criteria": [{"kind": "colour", "rule": {}, "explanation_en": "x"}],
+    }}}
+    with pytest.raises(ReviewError) as error:
+        build_catalogue([record("Program A")], None, INFO, reviews)
+    message = str(error.value)
+    for expected in ("support_type", "kind must be", "rule must be", "explanation_fr", "last_checked_on"):
+        assert expected in message
