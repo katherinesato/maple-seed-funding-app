@@ -9,8 +9,9 @@ if %errorlevel%==0 (set PY=py -3) else (set PY=python)
 %PY% --version >nul 2>nul
 if not %errorlevel%==0 (
   echo.
-  echo Nao encontrei o Python. Instale em https://www.python.org/downloads/
-  echo e marque a opcao "Add python.exe to PATH" na instalacao.
+  echo Nao encontrei o Python. Instale o "Python install manager" pela Microsoft Store
+  echo ou em https://www.python.org/downloads/ . Depois abra um terminal, digite python
+  echo e responda Y as perguntas, inclusive a de adicionar ao PATH.
   pause
   exit /b 1
 )
