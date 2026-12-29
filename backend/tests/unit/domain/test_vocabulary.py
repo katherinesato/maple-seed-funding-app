@@ -2,7 +2,7 @@
 
 import pytest
 
-from domain.region import REGION_CODES
+from domain.catalogue.region import REGION_CODES
 from domain.vocabulary import EmployeeBand, Goal, Province, RevenueBand
 
 

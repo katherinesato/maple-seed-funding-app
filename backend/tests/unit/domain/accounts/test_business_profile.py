@@ -1,10 +1,10 @@
-"""Unit tests for domain/business_profile.py (no files read)."""
+"""Unit tests for domain/accounts/business_profile.py (no files read)."""
 
 import dataclasses
 
 import pytest
 
-from domain.business_profile import BusinessProfile
+from domain.accounts.business_profile import BusinessProfile
 from domain.vocabulary import EmployeeBand, Goal, Province, Sector, Structure
 
 FULL_ANSWERS = {

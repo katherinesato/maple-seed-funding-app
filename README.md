@@ -168,14 +168,20 @@ maple-seed-funding-app/
 │   ├── research/          # original research notes and older versions
 │   └── prototype/         # screenshots used in this README
 ├── backend/
+│   ├── api/               # FastAPI routes (stage 5)
+│   ├── services/          # one facade per use case: MatchingService, CatalogueService
+│   ├── domain/            # the classes of the UML model, one file per class
+│   │   ├── vocabulary.py  # the value lists (Province, Sector, Goal...)
+│   │   ├── localized_text.py
+│   │   ├── accounts/      # BusinessProfile (later User, Consent, SavedList, SavedItem)
+│   │   ├── catalogue/     # Region (next: Program, Provider)
+│   │   ├── provenance/    # ProgramSource, ImportRun (today data in programs.json)
+│   │   └── matching/      # EligibilityCriterion, CriterionResult, MatchResult
+│   │       └── criteria/  # the seven kinds of rule and the factory criterion_from_dict
+│   ├── repositories/      # ProgramRepository and its implementations (step 4.6)
 │   ├── data_import/       # reads the open dataset and writes programs.json
-│   ├── domain/            # classes from the UML model: Program, EligibilityCriterion, MatchResult...
-│   ├── tests/             # pytest: unit/ (one class at a time) and integration/ (pieces together, real data)
-│   ├── requirements.txt
-│   ├── catalogue/         # (planned)
-│   ├── matching/          # (planned)
-│   ├── reporting/         # (planned)
-│   └── accounts/          # (planned)
+│   ├── tests/             # pytest: unit/ mirrors the folders above; integration/ reads real files
+│   └── requirements.txt
 ├── frontend/              # (planned) React screens
 ├── database/              # (planned) migrations
 ├── setup.bat              # Windows: creates the virtual environment, installs and runs the tests
