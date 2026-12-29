@@ -1,8 +1,8 @@
-"""Unit tests for domain/regions.py (no files read)."""
+"""Unit tests for domain/region.py (no files read)."""
 
 import pytest
 
-from domain.regions import REGION_CODES, REGIONS, is_within
+from domain.region import REGION_CODES, REGIONS, is_within
 
 
 def test_region_table_is_a_tree_under_canada():

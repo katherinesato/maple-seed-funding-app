@@ -8,7 +8,7 @@ programs.json is equal to Goal.EXPORT, and a misspelt value such as "exportt"
 raises ValueError as soon as it is read, instead of silently giving a wrong
 result.
 
-The region table is in domain/regions.py.
+The region table is in domain/region.py.
 
 See Lesson 4, section 2 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """

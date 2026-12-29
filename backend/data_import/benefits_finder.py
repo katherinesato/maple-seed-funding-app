@@ -28,7 +28,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from domain.regions import REGIONS
+from domain.region import REGIONS
 
 SOURCE_NAME = "Business Benefits Finder (ISED)"
 SOURCE_URL = "https://open.canada.ca/data/en/dataset/4e75337e-70d0-4ed7-92d1-3b85192ec6b1"
@@ -38,7 +38,7 @@ LICENCE = "Open Government Licence - Canada"
 # Regions
 # ---------------------------------------------------------------------------
 
-# The region table (REGIONS) lives in domain/regions.py, so the import and
+# The region table (REGIONS) lives in domain/region.py, so the import and
 # the matching engine share one copy of it.
 
 # Government names as they appear in the dataset -> (level, region code)

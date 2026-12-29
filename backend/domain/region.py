@@ -2,7 +2,8 @@
 
 The import writes this table into programs.json, and ProvinceCriterion uses
 is_within() to compare the region of a business with the regions of a program.
-It corresponds to the Region class of the class diagram (code, name, part of).
+It belongs to the Region class of the class diagram (code, name, part of),
+which will live in this file too (step 4.5).
 The table knows which region contains which, so it is the one that answers
 "is this region inside that one?" (Information Expert): no other module walks
 the tree itself.

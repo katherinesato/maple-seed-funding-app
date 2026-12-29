@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pytest
 
-from domain.regions import REGION_CODES
+from domain.region import REGION_CODES
 from domain.vocabulary import (
     Goal,
     ProgramStatus,
