@@ -32,7 +32,12 @@ class Province(StrEnum):
 
     @property
     def region_code(self) -> str | None:
-        """The code of this province in the region table (None for OTHER)."""
+        """The code of this province in the region table.
+
+        Returns:
+            str | None: For example "ON" for Province.ON; None for Province.OTHER,
+            which matches only programs offered in all of Canada.
+        """
         return None if self is Province.OTHER else self.value
 
 
@@ -58,11 +63,22 @@ class EmployeeBand(StrEnum):
 
     @property
     def minimum(self) -> int:
+        """The lower limit of the band.
+
+        Returns:
+            int: For example 50 for EmployeeBand.MEDIUM, or 300_000 dollars for
+            RevenueBand.FROM_300K_TO_1M.
+        """
         return _EMPLOYEE_LIMITS[self][0]
 
     @property
     def maximum(self) -> int | None:
-        """The upper limit, or None when the band has no upper limit."""
+        """The upper limit of the band.
+
+        Returns:
+            int | None: For example 499 for EmployeeBand.MEDIUM; None for the last
+            band (LARGE, OVER_100M), which has no upper limit.
+        """
         return _EMPLOYEE_LIMITS[self][1]
 
 
@@ -214,13 +230,21 @@ _PARENT = {r["code"]: r["parent_code"] for r in REGIONS}
 
 
 def is_within(region: str, area: str) -> bool:
-    """True when region is area itself or lies inside it.
+    """Tell whether a region is an area itself or lies inside it.
 
-    is_within("ON-SOUTH", "ON") -> True
-    is_within("ON", "CA")       -> True
-    is_within("QC", "ON")       -> False
+    Args:
+        region: A region code, for example "ON-SOUTH".
+        area: A region code, for example "ON" or "CA".
 
-    An unknown code raises ValueError, so a typo never passes as "not inside".
+    Returns:
+        bool: True when region is area or lies inside it:
+            is_within("ON-SOUTH", "ON") -> True
+            is_within("ON", "CA")       -> True
+            is_within("QC", "ON")       -> False
+
+    Raises:
+        ValueError: When region or area is not in the region table, so a typo
+            never passes as "not inside".
     """
     for code in (region, area):
         if code not in REGION_CODES:

@@ -102,11 +102,20 @@ SUPPORT_TYPE_RULES = [
 
 
 def detect_support_type(summary: str | None, details: str | None = None) -> str:
-    """Return the support type suggested by the program's English text.
+    """Suggest the support type of a program from its English text.
 
     The short description is tried first because it names the support in a few
     words ("Loan to grow a business"); the title and long description are the
-    fallback.
+    fallback. The rules in SUPPORT_TYPE_RULES are tried in order and the first
+    match wins.
+
+    Args:
+        summary: The short description in English, or None.
+        details: The title and long description in English, or None.
+
+    Returns:
+        str: One of SUPPORT_TYPES, for example "loans_and_capital".
+        "other_support" when no rule matches.
     """
     for text in (summary, details):
         t = (text or "").lower()
@@ -122,7 +131,16 @@ def detect_support_type(summary: str | None, details: str | None = None) -> str:
 
 
 def clean(value) -> str | None:
-    """Trim a cell and collapse inner whitespace; empty cells become None."""
+    """Tidy the value of one spreadsheet cell.
+
+    Args:
+        value: The raw cell value (text, number or None).
+
+    Returns:
+        str | None: The text without spaces at the ends and with single spaces
+        inside, for example "  Grants   for  SMEs " becomes "Grants for SMEs".
+        None when the cell is empty.
+    """
     if value is None:
         return None
     text = " ".join(str(value).split())
@@ -130,7 +148,19 @@ def clean(value) -> str | None:
 
 
 def normalize(text: str | None) -> str:
-    """Lower case, no accents, single spaces. Used to build reconciliation keys."""
+    """Reduce a text to a form that ignores case, accents and spacing.
+
+    Used to build the keys that recognise the same program or provider in two
+    versions of the file.
+
+    Args:
+        text: Any text, or None.
+
+    Returns:
+        str: Lowercase text without accents and with single spaces, for example
+        "Gouvernement du  Québec" becomes "gouvernement du quebec".
+        An empty string for None or "".
+    """
     if not text:
         return ""
     decomposed = unicodedata.normalize("NFKD", text)
@@ -139,7 +169,16 @@ def normalize(text: str | None) -> str:
 
 
 def make_source_key(organization_en: str, title_en: str) -> str:
-    """Key that recognises the same program in a later version of the file."""
+    """Build the key that recognises the same program in a later version of the file.
+
+    Args:
+        organization_en: The organization column, in English.
+        title_en: The program title, in English.
+
+    Returns:
+        str: Both texts normalized and joined by "|", for example
+        "government of canada, national research council canada|nrc irap".
+    """
     return f"{normalize(organization_en)}|{normalize(title_en)}"
 
 
@@ -147,7 +186,18 @@ SLUG_LIMIT = 80
 
 
 def make_slug(title: str, limit: int = SLUG_LIMIT) -> str:
-    """URL-safe name for the program page, cut at a word boundary when too long."""
+    """Build the URL-safe name of a program page.
+
+    Args:
+        title: The program title, in any case, with or without accents.
+        limit: Maximum length of the slug. Default 80 (SLUG_LIMIT).
+
+    Returns:
+        str: Lowercase words joined by hyphens, cut at a word boundary when too
+        long. For example, "NRC IRAP: Financial Assistance" becomes
+        "nrc-irap-financial-assistance". Never empty: "program" when nothing
+        is left.
+    """
     slug = re.sub(r"[^a-z0-9]+", "-", normalize(title)).strip("-")
     if len(slug) > limit:
         cut = slug[: limit + 1]
@@ -163,7 +213,17 @@ CONTENT_FIELDS = [
 
 
 def content_hash(record: dict) -> str:
-    """Fingerprint of the published content; a change sends Active programs back to review."""
+    """Fingerprint the published content of a program.
+
+    When the fingerprint changes, an Active program goes back to Needs review.
+
+    Args:
+        record: A dictionary with the keys in CONTENT_FIELDS (titles, descriptions
+            and official URLs in both languages). A missing key counts as empty.
+
+    Returns:
+        str: The SHA-256 fingerprint, 64 hexadecimal characters.
+    """
     joined = "\u241f".join(record.get(f) or "" for f in CONTENT_FIELDS)
     return hashlib.sha256(joined.encode("utf-8")).hexdigest()
 
@@ -174,10 +234,24 @@ def content_hash(record: dict) -> str:
 
 
 def parse_provider(organization_en: str, organization_fr: str | None) -> dict:
-    """Split "Government of Canada, National Research Council Canada" into a provider.
+    """Split the organization column into a provider.
 
-    Government entities are classified automatically. Any other entity keeps
-    level "unknown" and no jurisdiction until a curator classifies it.
+    "Government of Canada, National Research Council Canada" becomes the
+    provider "National Research Council Canada", at the federal level. Government
+    entities are classified automatically; any other entity keeps level
+    "unknown" and no region until a curator classifies it.
+
+    Args:
+        organization_en: The organization column, in English.
+        organization_fr: The organization column, in French, or None (the English
+            text is used instead).
+
+    Returns:
+        dict: With the keys
+            source_name (str): the English column as it appears in the file;
+            name_en, name_fr (str): the provider's name without the government;
+            level (str): "federal", "provincial", "territorial" or "unknown";
+            region_code (str | None): for example "CA" or "ON"; None when unknown.
     """
     org_en = clean(organization_en) or ""
     org_fr = clean(organization_fr) or org_en
@@ -201,7 +275,17 @@ def parse_provider(organization_en: str, organization_fr: str | None) -> dict:
 
 
 def program_regions(provider: dict) -> list[str]:
-    """Regions where a provider's programs apply (empty until the curator classifies it)."""
+    """List the regions where a provider's programs apply.
+
+    Args:
+        provider: A provider dictionary, as returned by parse_provider (uses the
+            keys name_en and region_code).
+
+    Returns:
+        list[str]: Region codes, for example ["ON-SOUTH"] for FedDev Ontario
+        (from PROGRAM_REGION_OVERRIDES) or ["CA"] for a federal provider.
+        An empty list when the provider has no region yet.
+    """
     override = PROGRAM_REGION_OVERRIDES.get(normalize(provider["name_en"]))
     if override:
         return list(override)
@@ -227,7 +311,23 @@ COLUMNS = {
 
 
 def read_rows(path: Path) -> list[dict]:
-    """Read the dataset into dictionaries keyed by the schema's column names."""
+    """Read the government spreadsheet into one dictionary per row.
+
+    Columns are found by their header, so a file with the columns in another
+    order still reads correctly. The French repeat of the header is kept; the
+    caller skips it with is_header_repeat.
+
+    Args:
+        path: The .xlsx file in data/raw.
+
+    Returns:
+        list[dict]: One dictionary per row, with the keys in COLUMNS.values()
+        (title_en, title_fr, summary_en ... official_url_fr), each a str or None,
+        plus row_number (int): the row in the spreadsheet, starting at 2.
+
+    Raises:
+        ValueError: When a required column is missing from the file.
+    """
     from openpyxl import load_workbook  # imported here so the tests do not need it
 
     sheet = load_workbook(path, read_only=True).worksheets[0]
@@ -246,7 +346,16 @@ def read_rows(path: Path) -> list[dict]:
 
 
 def is_header_repeat(record: dict) -> bool:
-    """The file repeats its header in French on the second line ("Titre - Anglais")."""
+    """Tell whether a row is the French repeat of the header.
+
+    The file repeats its header in French on its second line ("Titre - Anglais").
+
+    Args:
+        record: One row, as returned by read_rows.
+
+    Returns:
+        bool: True for the repeated header, False for a program.
+    """
     return normalize(record.get("title_en")).startswith("titre - ")
 
 
@@ -278,11 +387,29 @@ EMPTY_REVIEWS = {"providers": {}, "programs": {}}
 
 
 class ReviewError(ValueError):
-    """A curator review that cannot be applied. The import stops and names it."""
+    """A curator review that cannot be applied.
+
+    Raised by validate_reviews; its message lists every problem. The import stops
+    and writes nothing.
+    """
 
 
 def validate_reviews(reviews: dict) -> None:
-    """Check the reviews file before anything is written. Every problem is listed at once."""
+    """Check the reviews file before anything is written.
+
+    Every problem is collected, so the curator sees them all at once.
+
+    Args:
+        reviews: The content of data/curated/reviews.json, a dictionary with the
+            keys "providers" and "programs".
+
+    Returns:
+        None: The reviews are valid.
+
+    Raises:
+        ReviewError: When any review is invalid. The message lists every problem,
+            for example an unknown field, region code, status or criterion kind.
+    """
     problems = []
     for name, review in reviews.get("providers", {}).items():
         where = f'provider "{name}"'
@@ -326,11 +453,19 @@ def validate_reviews(reviews: dict) -> None:
 
 
 def resolve_status(review: dict | None, current_hash: str, in_file: bool) -> str:
-    """Status of a program from the curator's decision and the latest source file.
+    """Decide the status of a program from the curator's decision and the latest file.
 
     - Without a decision, a program is Listed, or Needs review if it left the file.
     - A decision made on text that has since changed is sent back to Needs review.
     - Closed stays Closed unless the program's text changes.
+
+    Args:
+        review: The curator's review of this program, or None.
+        current_hash: The content_hash of the program's text in the latest file.
+        in_file: True when the program is in the latest file.
+
+    Returns:
+        str: One of STATUSES: "listed", "needs_review", "active" or "closed".
     """
     status = (review or {}).get("status")
     if status is None:
@@ -345,6 +480,17 @@ def resolve_status(review: dict | None, current_hash: str, in_file: bool) -> str
 
 
 def apply_provider_review(provider: dict, review: dict | None) -> dict:
+    """Apply the curator's classification to a provider.
+
+    Args:
+        provider: A provider dictionary built by the import.
+        review: The curator's review of this provider, or None.
+
+    Returns:
+        dict: A new dictionary with the curator's values over the automatic ones
+        and classified_by set to "curator"; the provider unchanged when there is
+        no review. The review's "note" is not copied. The input is not modified.
+    """
     if not review:
         return provider
     fields = {k: v for k, v in review.items() if k != "note"}
@@ -352,7 +498,18 @@ def apply_provider_review(provider: dict, review: dict | None) -> dict:
 
 
 def apply_program_review(program: dict, review: dict | None) -> dict:
-    """Copy the curator's values over the automatic ones."""
+    """Apply the curator's values to a program.
+
+    Args:
+        program: A program dictionary built by the import.
+        review: The curator's review of this program, or None.
+
+    Returns:
+        dict: A new dictionary with the curator's support type (and
+        support_type_origin "curator"), regions, maximum amount, last check date
+        and criteria, each criterion numbered by position from 1. The program
+        unchanged when there is no review. The input is not modified.
+    """
     if not review:
         return program
     out = dict(program)
@@ -373,6 +530,21 @@ def apply_program_review(program: dict, review: dict | None) -> dict:
 
 @dataclass
 class ImportReport:
+    """What one import did, for the summary printed at the end.
+
+    Attributes:
+        rows_read (int): Rows read from the file, without the repeated header.
+        rows_new (int): Programs that were not in the previous import.
+        rows_changed (int): Programs whose published text changed.
+        rows_unchanged (int): Programs whose text is the same.
+        rows_missing (int): Programs of the previous import no longer in the file.
+        duplicates (list[int]): Spreadsheet rows skipped as repeats.
+        invalid (list[int]): Spreadsheet rows without a title or organization.
+        reviews_applied (int): Curator reviews applied.
+        reviews_unmatched (list[str]): Review keys that match nothing.
+        reviews_stamped (list[str]): Reviews stamped with the current text's hash.
+        sent_to_review (list[str]): Programs sent back to Needs review.
+    """
     rows_read: int = 0
     rows_new: int = 0
     rows_changed: int = 0
@@ -388,15 +560,30 @@ class ImportReport:
 
 def build_catalogue(records: list[dict], previous: dict | None, file_info: dict,
                     reviews: dict | None = None) -> tuple[dict, ImportReport]:
-    """Turn source records and curator reviews into the programs.json structure.
+    """Turn the source rows and the curator's reviews into the programs.json structure.
 
-    `previous` is the last programs.json, if any. It is used only to keep ids
-    and slugs stable and to count what changed; every other value is derived
-    again from the source file and from `reviews`.
+    `previous` is used only to keep ids and slugs stable and to count what
+    changed; every other value is derived again from the rows and the reviews.
 
-    Reviews that have no `reviewed_content_hash` yet are stamped with the
-    current hash (the curator has just approved this text); the stamped keys
-    are listed in the report so the caller can save the reviews file.
+    Reviews that have no reviewed_content_hash yet are stamped with the current
+    hash (the curator has just approved this text). This changes `reviews` in
+    place; the stamped keys are listed in the report so the caller can save the
+    reviews file.
+
+    Args:
+        records: The rows, as returned by read_rows.
+        previous: The last programs.json, or None on the first import.
+        file_info: Facts about the source file, as returned by file_info, plus
+            reviews_sha256.
+        reviews: The content of reviews.json, or None for no reviews.
+
+    Returns:
+        tuple[dict, ImportReport]: The catalogue, a dictionary with the keys
+        import_run, regions, providers and programs, and the report of what was
+        read, added, changed, skipped and reviewed.
+
+    Raises:
+        ReviewError: When the reviews are invalid (see validate_reviews).
     """
     reviews = reviews or EMPTY_REVIEWS
     validate_reviews(reviews)
@@ -415,6 +602,16 @@ def build_catalogue(records: list[dict], previous: dict | None, file_info: dict,
     slugs: set[str] = set()
 
     def provider_for(source_name: str, organization_fr: str | None) -> dict:
+        """Return the provider of a row, creating it the first time it appears.
+
+        Args:
+            source_name: The organization column, in English.
+            organization_fr: The organization column, in French, or None.
+
+        Returns:
+            dict: The provider, with its id kept from the previous import when it
+            existed and the curator's review applied.
+        """
         nonlocal next_provider_id
         if source_name not in providers:
             old = prev_providers.get(source_name)
@@ -428,6 +625,16 @@ def build_catalogue(records: list[dict], previous: dict | None, file_info: dict,
         return providers[source_name]
 
     def finish(program: dict, key: str, in_file: bool) -> dict:
+        """Apply the curator's review to a program and decide its status.
+
+        Args:
+            program: The program dictionary built from the row.
+            key: The program's source key.
+            in_file: True when the program is in the latest file.
+
+        Returns:
+            dict: The program with the review applied and its final status.
+        """
         review = program_reviews.get(key)
         if review:
             report.reviews_applied += 1
@@ -540,16 +747,48 @@ def build_catalogue(records: list[dict], previous: dict | None, file_info: dict,
 
 
 def sha256_of(path: Path) -> str | None:
+    """Fingerprint a file.
+
+    Args:
+        path: Any file.
+
+    Returns:
+        str | None: The SHA-256 of the file's bytes, 64 hexadecimal characters,
+        or None when the file does not exist.
+    """
     return hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None
 
 
 def file_info(path: Path) -> dict:
+    """Describe the source file for the import record.
+
+    Args:
+        path: The .xlsx file in data/raw.
+
+    Returns:
+        dict: With the keys file_name (str), file_sha256 (str | None) and
+        published_on (str | None): "YYYY-MM", read from a name such as
+        "..._2025_07.xlsx", or None when the name has no date.
+    """
     match = re.search(r"(\d{4})_(\d{2})", path.name)
     published = f"{match.group(1)}-{match.group(2)}" if match else None
     return {"file_name": path.name, "file_sha256": sha256_of(path), "published_on": published}
 
 
 def latest_source_file(raw_dir: Path) -> Path:
+    """Find the newest source file in data/raw.
+
+    Args:
+        raw_dir: The data/raw folder.
+
+    Returns:
+        Path: The last .xlsx file in alphabetical order, which is the newest
+        because the names end in the year and month. Excel's temporary files
+        ("~$...") are ignored.
+
+    Raises:
+        FileNotFoundError: When the folder has no .xlsx file.
+    """
     files = sorted(raw_dir.glob("*.xlsx"))
     files = [f for f in files if not f.name.startswith("~$")]
     if not files:
@@ -558,6 +797,15 @@ def latest_source_file(raw_dir: Path) -> Path:
 
 
 def load_reviews(path: Path) -> dict:
+    """Read the curator's reviews.
+
+    Args:
+        path: data/curated/reviews.json.
+
+    Returns:
+        dict: The reviews, always with the keys "providers" and "programs"
+        (empty when the file does not exist).
+    """
     if not path.exists():
         return {"providers": {}, "programs": {}}
     data = json.loads(path.read_text(encoding="utf-8"))
@@ -567,11 +815,38 @@ def load_reviews(path: Path) -> dict:
 
 
 def write_json(path: Path, data: dict) -> None:
+    """Save a dictionary as JSON, creating the folder if needed.
+
+    Args:
+        path: The file to write.
+        data: The content.
+
+    Returns:
+        None. The file is written in UTF-8, indented by two spaces, with accents
+        kept as they are.
+    """
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
 def run(repo_root: Path) -> ImportReport:
+    """Run the whole import, from data/raw and data/curated to data/processed.
+
+    Nothing is done when neither the source file nor the reviews changed since
+    the last import. A summary is printed at the end.
+
+    Args:
+        repo_root: The repository folder.
+
+    Returns:
+        ImportReport: What the import read, added, changed and reviewed (empty
+        when there was nothing to do).
+
+    Raises:
+        SystemExit: With code 1 when the reviews file is invalid; nothing is
+            written in that case.
+        FileNotFoundError: When data/raw has no .xlsx file.
+    """
     source = latest_source_file(repo_root / "data" / "raw")
     reviews_path = repo_root / "data" / "curated" / "reviews.json"
     output = repo_root / "data" / "processed" / "programs.json"
