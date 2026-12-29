@@ -25,6 +25,8 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
+from domain.vocabulary import REGIONS
+
 SOURCE_NAME = "Business Benefits Finder (ISED)"
 SOURCE_URL = "https://open.canada.ca/data/en/dataset/4e75337e-70d0-4ed7-92d1-3b85192ec6b1"
 LICENCE = "Open Government Licence - Canada"
@@ -33,24 +35,8 @@ LICENCE = "Open Government Licence - Canada"
 # Regions
 # ---------------------------------------------------------------------------
 
-REGIONS = [
-    {"code": "CA", "name_en": "All of Canada", "name_fr": "Tout le Canada", "parent_code": None},
-    {"code": "AB", "name_en": "Alberta", "name_fr": "Alberta", "parent_code": "CA"},
-    {"code": "BC", "name_en": "British Columbia", "name_fr": "Colombie-Britannique", "parent_code": "CA"},
-    {"code": "MB", "name_en": "Manitoba", "name_fr": "Manitoba", "parent_code": "CA"},
-    {"code": "NB", "name_en": "New Brunswick", "name_fr": "Nouveau-Brunswick", "parent_code": "CA"},
-    {"code": "NL", "name_en": "Newfoundland and Labrador", "name_fr": "Terre-Neuve-et-Labrador", "parent_code": "CA"},
-    {"code": "NS", "name_en": "Nova Scotia", "name_fr": "Nouvelle-\u00c9cosse", "parent_code": "CA"},
-    {"code": "NT", "name_en": "Northwest Territories", "name_fr": "Territoires du Nord-Ouest", "parent_code": "CA"},
-    {"code": "NU", "name_en": "Nunavut", "name_fr": "Nunavut", "parent_code": "CA"},
-    {"code": "ON", "name_en": "Ontario", "name_fr": "Ontario", "parent_code": "CA"},
-    {"code": "ON-NORTH", "name_en": "Northern Ontario", "name_fr": "Nord de l'Ontario", "parent_code": "ON"},
-    {"code": "ON-SOUTH", "name_en": "Southern and Eastern Ontario", "name_fr": "Sud et Est de l'Ontario", "parent_code": "ON"},
-    {"code": "PE", "name_en": "Prince Edward Island", "name_fr": "\u00cele-du-Prince-\u00c9douard", "parent_code": "CA"},
-    {"code": "QC", "name_en": "Quebec", "name_fr": "Qu\u00e9bec", "parent_code": "CA"},
-    {"code": "SK", "name_en": "Saskatchewan", "name_fr": "Saskatchewan", "parent_code": "CA"},
-    {"code": "YT", "name_en": "Yukon", "name_fr": "Yukon", "parent_code": "CA"},
-]
+# The region table (REGIONS) lives in domain/vocabulary.py, so the import and
+# the matching engine share one copy of it.
 
 # Government names as they appear in the dataset -> (level, region code)
 GOVERNMENTS = {
