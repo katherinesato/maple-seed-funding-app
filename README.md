@@ -130,7 +130,7 @@ The full analysis (use cases, UML class, sequence and state machine diagrams, an
 | Software design | 13 use cases, UML analysis model, architecture, implementation plan and MVP scope | ✅ Done |
 | Project setup | Repository structure and automated tests on every commit (GitHub Actions) | ✅ Done |
 | Data model check | Open dataset analysed (1,616 programs) and imported, database schema approved, class and state diagrams updated; 13 federal and Ontario programs reviewed against the eligibility model, 8 with demonstration criteria | ✅ Done |
-| Object design | Classes, methods and contracts of the matching engine (Find My Support) | 🟡 In review |
+| Object design | Classes, methods and contracts of the matching engine (Find My Support) | ✅ Approved |
 | MVP 1 | Find My Support, Search by Filters and program details, built in slices (engine with unit tests, API, public screens) and published by 10 January 2027 | ⏭️ Next |
 | After MVP 1 | Accounts, saved list with checklist and PDF report, curator console, accessibility checks (WCAG 2.1 AA), deployed demo, case study | Later |
 
@@ -170,7 +170,7 @@ maple-seed-funding-app/
 ├── backend/
 │   ├── data_import/       # reads the open dataset and writes programs.json
 │   ├── domain/            # classes from the UML model: Program, EligibilityCriterion, MatchResult...
-│   ├── tests/             # pytest unit tests
+│   ├── tests/             # pytest: unit/ (one class at a time) and integration/ (pieces together, real data)
 │   ├── requirements.txt
 │   ├── catalogue/         # (planned)
 │   ├── matching/          # (planned)
