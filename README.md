@@ -117,7 +117,7 @@ A three-tier web application in the Model-View-Controller style, with five subsy
 - **Repository style** for program data: Catalogue, Matching and Reporting read the same program store.
 - **Personal data is kept in a separate store** from public program data, so deleting a user touches only that store.
 
-The full analysis (use cases, UML class, sequence and state machine diagrams, and architecture decisions) is in the design document in `docs/`.
+The full analysis (use cases, UML class, sequence and state machine diagrams, and architecture decisions) is in the design document, [`docs/01-Product-and-Software-Design.pdf`](docs/01-Product-and-Software-Design.pdf), and the diagrams alone are in [`docs/02-Software-Design-Diagrams.pdf`](docs/02-Software-Design-Diagrams.pdf).
 
 ---
 
@@ -127,13 +127,14 @@ The full analysis (use cases, UML class, sequence and state machine diagrams, an
 | --- | --- | --- |
 | Product design | Clickable prototype in English and French, redesigned in December 2026; style guide, brand and logo | ✅ Done |
 | Curator console | Program catalogue, import review, rule editor, two-step login | ✅ Designed |
-| Software design | 13 use cases, UML analysis model, architecture, implementation plan and MVP scope | ✅ First version |
+| Software design | 13 use cases, UML analysis model, architecture, implementation plan and MVP scope | ✅ Done |
 | Project setup | Repository structure and automated tests on every commit (GitHub Actions) | ✅ Done |
-| Data model check | Open dataset analysed (1,616 programs), database schema approved, class and state diagrams updated; 10 to 15 federal and Ontario programs reviewed against the eligibility model | 🟡 In progress |
-| MVP 1 | Search by Filters, program details and Find My Support for 10 to 15 real programs: data import, matching engine with unit tests, API and public screens | ⏭️ Next |
+| Data model check | Open dataset analysed (1,616 programs) and imported, database schema approved, class and state diagrams updated; 13 federal and Ontario programs reviewed against the eligibility model, 8 with demonstration criteria | ✅ Done |
+| Object design | Classes, methods and contracts of the matching engine (Find My Support) | 🟡 In review |
+| MVP 1 | Find My Support, Search by Filters and program details, built in slices (engine with unit tests, API, public screens) and published by 10 January 2027 | ⏭️ Next |
 | After MVP 1 | Accounts, saved list with checklist and PDF report, curator console, accessibility checks (WCAG 2.1 AA), deployed demo, case study | Later |
 
-The scope stays small on purpose: a working, well-documented MVP matters more than covering every program. The engine is built and tested first, then the database, the API and the screens.
+The scope stays small on purpose: a working, well-documented MVP matters more than covering every program. Each feature is built end to end (engine, API, screen), tested and published before the next one; the catalogue stays in JSON files until MVP 1 is public, and PostgreSQL comes after. The dated plan is in [`docs/06-Roadmap-ate-10-de-janeiro.pdf`](docs/06-Roadmap-ate-10-de-janeiro.pdf).
 
 ---
 
