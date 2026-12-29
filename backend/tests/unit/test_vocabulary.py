@@ -2,15 +2,8 @@
 
 import pytest
 
-from domain.vocabulary import (
-    REGION_CODES,
-    REGIONS,
-    EmployeeBand,
-    Goal,
-    Province,
-    RevenueBand,
-    is_within,
-)
+from domain.regions import REGION_CODES
+from domain.vocabulary import EmployeeBand, Goal, Province, RevenueBand
 
 
 def test_a_value_is_also_a_string():
@@ -46,29 +39,3 @@ def test_province_maps_to_a_region_except_other():
     for province in Province:
         if province is not Province.OTHER:
             assert province.region_code in REGION_CODES
-
-
-def test_region_table_is_a_tree_under_canada():
-    assert len(REGIONS) == 16
-    for region in REGIONS:
-        assert region["parent_code"] in (None, *REGION_CODES)
-        assert is_within(region["code"], "CA")
-
-
-@pytest.mark.parametrize(
-    "region, area, expected",
-    [
-        ("ON-SOUTH", "ON", True),
-        ("ON", "CA", True),
-        ("ON", "ON", True),
-        ("QC", "ON", False),
-        ("ON", "ON-SOUTH", False),
-    ],
-)
-def test_is_within(region, area, expected):
-    assert is_within(region, area) is expected
-
-
-def test_is_within_refuses_an_unknown_code():
-    with pytest.raises(ValueError):
-        is_within("ONT", "CA")
