@@ -1,5 +1,8 @@
 """Vocabulary of the domain: every closed list of values, defined once.
 
+Classes in this file (11): Province, Sector, EmployeeBand, Goal, Structure,
+RevenueBand, Verdict, MatchLevel, ProgramStatus, SupportType and Language.
+
 Each list is a StrEnum, so a value is also a plain string. "export" read from
 programs.json is equal to Goal.EXPORT, and a misspelt value such as "exportt"
 raises ValueError as soon as it is read, instead of silently giving a wrong

@@ -1,5 +1,8 @@
 """Import of the Business Benefits Finder open dataset (ISED).
 
+Classes in this file (2): ReviewError and ImportReport. The rest of the
+module is plain functions.
+
 The module reads the XLSX file published on the Open Government Portal and
 writes data/processed/programs.json in the structure of the approved logical
 schema (see "Maple Seed: proposta de esquema do banco de dados").
