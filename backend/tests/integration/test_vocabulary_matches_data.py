@@ -13,6 +13,7 @@ from domain.catalogue.region import REGION_CODES
 from domain.vocabulary import (
     Goal,
     ProgramStatus,
+    ProviderLevel,
     Sector,
     Structure,
     SupportType,
@@ -38,6 +39,12 @@ def test_statuses_and_support_types_are_known(catalogue):
     for program in catalogue["programs"]:
         ProgramStatus(program["status"])
         SupportType(program["support_type"])
+
+
+def test_provider_levels_and_regions_are_known(catalogue):
+    for provider in catalogue["providers"]:
+        ProviderLevel(provider["level"])
+        assert provider["region_code"] in (None, *REGION_CODES), provider["id"]
 
 
 def test_program_regions_are_known(catalogue):

@@ -1,7 +1,8 @@
 """Vocabulary of the domain: every closed list of values, defined once.
 
-Classes in this file (11): Province, Sector, EmployeeBand, Goal, Structure,
-RevenueBand, Verdict, MatchLevel, ProgramStatus, SupportType and Language.
+Classes in this file (12): Province, Sector, EmployeeBand, Goal, Structure,
+RevenueBand, Verdict, MatchLevel, ProgramStatus, ProviderLevel, SupportType
+and Language.
 
 Each list is a StrEnum, so a value is also a plain string. "export" read from
 programs.json is equal to Goal.EXPORT, and a misspelt value such as "exportt"
@@ -215,6 +216,22 @@ class ProgramStatus(StrEnum):
     NEEDS_REVIEW = "needs_review"
     ACTIVE = "active"
     CLOSED = "closed"
+
+
+class ProviderLevel(StrEnum):
+    """Which kind of entity offers a program.
+
+    The import classifies part of the providers by their name; the others stay
+    UNKNOWN until a curator classifies them.
+    """
+
+    FEDERAL = "federal"
+    PROVINCIAL = "provincial"
+    TERRITORIAL = "territorial"
+    MUNICIPAL = "municipal"
+    NON_PROFIT = "non_profit"
+    PRIVATE = "private"
+    UNKNOWN = "unknown"
 
 
 class SupportType(StrEnum):

@@ -1,17 +1,21 @@
-"""Regions of Canada, as a tree: CA contains the provinces, ON contains ON-NORTH and ON-SOUTH.
+"""Region: the regions of Canada, as a tree (CA contains the provinces, ON contains ON-NORTH and ON-SOUTH).
 
-The import writes this table into programs.json, and ProvinceCriterion uses
-is_within() to compare the region of a business with the regions of a program.
-It belongs to the Region class of the class diagram (code, name, part of),
-which will live in this file too (step 4.5).
+Holds the Region class of the class diagram (code, name, parent_code) and the
+table it is built from. The import writes the table into programs.json, and
+ProvinceCriterion uses is_within() to compare the region of a business with
+the regions of a program.
 The table knows which region contains which, so it is the one that answers
 "is this region inside that one?" (Information Expert): no other module walks
 the tree itself.
 
-See Lesson 4, section 2 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
+See Lesson 4, sections 2 and 6 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations
+
+from dataclasses import dataclass
+
+from domain.localized_text import LocalizedText
 
 # One entry per region. parent_code says which region contains it, so the
 # table is a tree: CA contains the provinces, ON contains ON-NORTH and ON-SOUTH.
@@ -65,3 +69,77 @@ def is_within(region: str, area: str) -> bool:
             return True
         current = _PARENT[current]
     return False
+
+
+@dataclass(frozen=True)
+class Region:
+    """A province or territory, a part of one, or all of Canada.
+
+    A value object built from the region table: Region.from_code("ON") gives
+    the same region every time, so two regions with the same code are equal.
+
+    Attributes:
+        code (str): The region code, for example "ON-SOUTH".
+        name (LocalizedText): The name in English and French, for example
+            "Southern and Eastern Ontario" / "Sud et Est de l'Ontario".
+        parent_code (str | None): The region that contains this one (the
+            "part of" link of the class diagram); None only for "CA".
+
+    Raises:
+        ValueError: If code or parent_code is not in the region table.
+    """
+
+    code: str
+    name: LocalizedText
+    parent_code: str | None = None
+
+    def __post_init__(self) -> None:
+        """Check the codes against the region table.
+
+        Runs right after the object is created.
+
+        Raises:
+            ValueError: If code, or parent_code when given, is unknown.
+        """
+        if self.code not in REGION_CODES:
+            raise ValueError(f"unknown region code: {self.code!r}")
+        if self.parent_code is not None and self.parent_code not in REGION_CODES:
+            raise ValueError(f"unknown parent region code: {self.parent_code!r}")
+
+    @classmethod
+    def from_code(cls, code: str) -> Region:
+        """Build a region from its code, with the name and parent of the table.
+
+        Args:
+            code (str): A region code, for example "ON".
+
+        Returns:
+            Region: For example Region(code="ON", name=LocalizedText("Ontario",
+            "Ontario"), parent_code="CA").
+
+        Raises:
+            ValueError: If the code is not in the region table.
+        """
+        for row in REGIONS:
+            if row["code"] == code:
+                return cls(
+                    code=row["code"],
+                    name=LocalizedText(en=row["name_en"], fr=row["name_fr"]),
+                    parent_code=row["parent_code"],
+                )
+        raise ValueError(f"unknown region code: {code!r}")
+
+    def is_within(self, area: str) -> bool:
+        """Tell whether this region is an area itself or lies inside it.
+
+        Args:
+            area (str): A region code, for example "ON" or "CA".
+
+        Returns:
+            bool: Region.from_code("ON-SOUTH").is_within("ON") -> True;
+            Region.from_code("QC").is_within("ON") -> False.
+
+        Raises:
+            ValueError: If area is not in the region table.
+        """
+        return is_within(self.code, area)
