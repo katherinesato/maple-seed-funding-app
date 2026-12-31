@@ -22,6 +22,7 @@ from domain.vocabulary import (
 )
 from repositories.json_program_repository import JsonProgramRepository
 from repositories.program_filters import ProgramFilters
+from services.matching_service import MatchingService
 
 PROGRAMS_JSON = Path(__file__).resolve().parents[3] / "data" / "processed" / "programs.json"
 
@@ -81,3 +82,12 @@ def test_some_answers_give_a_match_for_seven_of_the_eight_programs(active_progra
                                 matched.add(slug)
     assert len(matched) == 7
     assert FUTURPRENEUR not in matched
+
+
+def test_the_service_returns_one_result_per_active_program():
+    service = MatchingService(JsonProgramRepository(PROGRAMS_JSON))
+    results = service.find_support(ONTARIO_MANUFACTURER)
+    assert len(results) == 8
+    assert results[0].level is MatchLevel.MATCH
+    matches = [r.program.slug for r in results if r.level is MatchLevel.MATCH]
+    assert IRAP in matches
