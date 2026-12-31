@@ -1,2 +1,5 @@
 pytest
 openpyxl
+fastapi
+uvicorn
+httpx

@@ -1,1 +1,1 @@
-"""API layer: the FastAPI routes (stage 5). Empty until then."""
+"""API layer: the FastAPI routes and the classes of the API contract (stage 5)."""

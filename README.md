@@ -134,7 +134,7 @@ The full analysis (use cases, UML class, sequence and state machine diagrams, an
 | MVP 1 | Find My Support, Search by Filters and program details, built in slices (engine with unit tests, API, public screens) and published by 10 January 2027 | ⏭️ Next |
 | After MVP 1 | Accounts, saved list with checklist and PDF report, curator console, accessibility checks (WCAG 2.1 AA), deployed demo, case study | Later |
 
-The scope stays small on purpose: a working, well-documented MVP matters more than covering every program. Each feature is built end to end (engine, API, screen), tested and published before the next one; the catalogue stays in JSON files until MVP 1 is public, and PostgreSQL comes after. The dated plan is in [`docs/06-Roadmap-ate-10-de-janeiro.pdf`](docs/06-Roadmap-ate-10-de-janeiro.pdf).
+The scope stays small on purpose: a working, well-documented MVP matters more than covering every program. Each feature is built end to end (engine, API, screen), tested and published before the next one; the catalogue stays in JSON files until MVP 1 is public, and PostgreSQL comes after. The dated plan is in [`docs/06-Roadmap-ate-5-de-janeiro.pdf`](docs/06-Roadmap-ate-5-de-janeiro.pdf).
 
 ---
 
