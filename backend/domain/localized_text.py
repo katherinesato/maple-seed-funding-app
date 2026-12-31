@@ -3,8 +3,6 @@
 Program, Provider and Region keep their titles, names and descriptions as
 LocalizedText, instead of pairs of attributes such as title_en and title_fr.
 The rule for choosing a language then lives in one place.
-
-See Lesson 4, section 3 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations

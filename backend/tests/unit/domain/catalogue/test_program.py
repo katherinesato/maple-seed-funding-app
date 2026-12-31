@@ -74,9 +74,16 @@ def test_one_criterion_that_does_not_fit_gives_not_a_match():
 
 
 def test_an_item_to_confirm_gives_maybe():
+    profile = BusinessProfile(province=Province.ON)
+    assert program().evaluate(profile).level is MatchLevel.MAYBE
+
+
+def test_a_rule_the_questionnaire_does_not_cover_keeps_the_match():
     profile = BusinessProfile(province=Province.ON, employees=EmployeeBand.SMALL)
     with_other = program(criteria=(province_rule(), size_rule(), other_rule()))
-    assert with_other.evaluate(profile).level is MatchLevel.MAYBE
+    result = with_other.evaluate(profile)
+    assert result.level is MatchLevel.MATCH
+    assert [r.criterion.position for r in result.confirm_before_applying] == [3]
 
 
 def test_a_program_that_is_not_active_is_not_evaluated():

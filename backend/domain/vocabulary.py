@@ -10,8 +10,6 @@ raises ValueError as soon as it is read, instead of silently giving a wrong
 result.
 
 The region table is in domain/catalogue/region.py.
-
-See Lesson 4, section 2 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations
@@ -184,16 +182,23 @@ _REVENUE_LIMITS = {
 
 
 # ---------------------------------------------------------------------------
-# Answers the engine gives (the values only; the engine is in criteria.py and results.py)
+# Answers the engine gives (the values only; the engine is in eligibility_criterion.py and match_result.py)
 # ---------------------------------------------------------------------------
 
 
 class Verdict(StrEnum):
-    """The answer of one criterion for one profile."""
+    """The answer of one criterion for one profile.
+
+    FITS, TO_CONFIRM and DOES_NOT_FIT come from comparing an answer with the
+    rule; TO_CONFIRM means the answer is "I'm not sure" or only partly inside
+    the rule. CONFIRM_BEFORE_APPLYING marks a rule the questionnaire does not
+    cover, so it does not change the level of the program.
+    """
 
     FITS = "fits"
     TO_CONFIRM = "to_confirm"
     DOES_NOT_FIT = "does_not_fit"
+    CONFIRM_BEFORE_APPLYING = "confirm_before_applying"
 
 
 class MatchLevel(StrEnum):

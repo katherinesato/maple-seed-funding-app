@@ -7,8 +7,6 @@ the regions of a program.
 The table knows which region contains which, so it is the one that answers
 "is this region inside that one?" (Information Expert): no other module walks
 the tree itself.
-
-See Lesson 4, sections 2 and 6 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations

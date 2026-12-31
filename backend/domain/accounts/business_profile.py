@@ -1,6 +1,4 @@
 """The answers a person gives to the Find My Support questionnaire.
-
-See Lesson 4, section 3 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations

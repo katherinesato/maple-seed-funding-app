@@ -13,7 +13,7 @@ from domain.vocabulary import Verdict
 
 TEXT = LocalizedText(en="A rule.", fr="Une règle.")
 EMPTY = BusinessProfile()
-CONFIRM = Verdict.TO_CONFIRM
+BEFORE_APPLYING = Verdict.CONFIRM_BEFORE_APPLYING
 
 
 def test_the_abstract_class_cannot_be_created():
@@ -24,7 +24,7 @@ def test_the_abstract_class_cannot_be_created():
 def test_evaluate_returns_a_result_that_points_to_the_criterion():
     rule = OtherCriterion(position=1, explanation=TEXT, topic="assessment")
     result = rule.evaluate(EMPTY)
-    assert result == CriterionResult(criterion=rule, verdict=CONFIRM)
+    assert result == CriterionResult(criterion=rule, verdict=BEFORE_APPLYING)
     assert result.criterion is rule
 
 

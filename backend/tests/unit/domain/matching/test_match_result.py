@@ -28,6 +28,10 @@ def result(position, verdict):
         ([Verdict.FITS, Verdict.TO_CONFIRM], MatchLevel.MAYBE),
         ([Verdict.TO_CONFIRM, Verdict.DOES_NOT_FIT], MatchLevel.NOT_A_MATCH),
         ([Verdict.FITS, Verdict.FITS, Verdict.DOES_NOT_FIT], MatchLevel.NOT_A_MATCH),
+        ([Verdict.FITS, Verdict.CONFIRM_BEFORE_APPLYING], MatchLevel.MATCH),
+        ([Verdict.TO_CONFIRM, Verdict.CONFIRM_BEFORE_APPLYING], MatchLevel.MAYBE),
+        ([Verdict.CONFIRM_BEFORE_APPLYING, Verdict.DOES_NOT_FIT], MatchLevel.NOT_A_MATCH),
+        ([Verdict.CONFIRM_BEFORE_APPLYING, Verdict.CONFIRM_BEFORE_APPLYING], MatchLevel.MAYBE),
     ],
 )
 def test_level_is_a_logical_and(verdicts, level):
@@ -47,6 +51,32 @@ def test_to_confirm_lists_only_the_items_to_check():
         PROGRAM, [result(1, Verdict.FITS), result(2, Verdict.TO_CONFIRM)]
     )
     assert [r.criterion.position for r in match.to_confirm] == [2]
+
+
+def test_confirm_before_applying_is_listed_apart_from_to_confirm():
+    match = MatchResult.from_results(
+        PROGRAM,
+        [
+            result(1, Verdict.TO_CONFIRM),
+            result(2, Verdict.CONFIRM_BEFORE_APPLYING),
+            result(3, Verdict.FITS),
+        ],
+    )
+    assert [r.criterion.position for r in match.to_confirm] == [1]
+    assert [r.criterion.position for r in match.confirm_before_applying] == [2]
+
+
+def test_confirm_before_applying_items_do_not_change_the_sort_order():
+    def program(title):
+        return SimpleNamespace(title=LocalizedText(en=title))
+
+    many_to_check = MatchResult.from_results(
+        program("A"),
+        [result(1, Verdict.FITS)]
+        + [result(i, Verdict.CONFIRM_BEFORE_APPLYING) for i in (2, 3, 4)],
+    )
+    none_to_check = MatchResult.from_results(program("B"), [result(1, Verdict.FITS)])
+    assert many_to_check.sort_key()[:2] == none_to_check.sort_key()[:2]
 
 
 def test_a_result_needs_at_least_one_criterion():

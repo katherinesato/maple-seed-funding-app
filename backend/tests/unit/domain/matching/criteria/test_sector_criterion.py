@@ -1,7 +1,4 @@
-"""Unit tests for domain/matching/criteria/sector_criterion.py (no files read).
-
-Each test follows a line of the rules table in Lesson 4, section 4.
-"""
+"""Unit tests for domain/matching/criteria/sector_criterion.py (no files read)."""
 
 import pytest
 

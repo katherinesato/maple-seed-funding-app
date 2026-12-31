@@ -3,7 +3,7 @@
 import pytest
 
 from domain.catalogue.region import REGION_CODES
-from domain.vocabulary import EmployeeBand, Goal, Province, RevenueBand
+from domain.vocabulary import EmployeeBand, Goal, Province, RevenueBand, Verdict
 
 
 def test_a_value_is_also_a_string():
@@ -39,3 +39,12 @@ def test_province_maps_to_a_region_except_other():
     for province in Province:
         if province is not Province.OTHER:
             assert province.region_code in REGION_CODES
+
+
+def test_verdict_has_four_values():
+    assert [v.value for v in Verdict] == [
+        "fits",
+        "to_confirm",
+        "does_not_fit",
+        "confirm_before_applying",
+    ]

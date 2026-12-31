@@ -2,8 +2,6 @@
 
 One of the seven kinds of EligibilityCriterion (a concrete strategy of the
 Strategy pattern). Each kind has its own file, named after its class.
-
-See Lesson 4, section 4 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations

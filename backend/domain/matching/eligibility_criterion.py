@@ -7,8 +7,6 @@ the size and revenue rules, check_limits and compare_band.
 
 Every kind follows the same principle: Does not fit only when the answer
 contradicts the rule for certain; any doubt gives To confirm.
-
-See Lesson 4, section 4 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations

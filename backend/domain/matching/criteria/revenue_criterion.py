@@ -2,8 +2,6 @@
 
 One of the seven kinds of EligibilityCriterion (a concrete strategy of the
 Strategy pattern). Each kind has its own file, named after its class.
-
-See Lesson 4, section 4 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations
@@ -51,13 +49,16 @@ class RevenueCriterion(EligibilityCriterion):
             profile (BusinessProfile): The answers of the questionnaire.
 
         Returns:
-            CriterionResult: To confirm when there is no answer, which is
-            always the case in MVP 1; otherwise the same comparison as the
+            CriterionResult: Confirm before applying when there is no answer,
+            which is always the case in MVP 1, because the questionnaire does
+            not ask the revenue yet; otherwise the same comparison as the
             size rule, for example Fits for under $300K and "up to $10M".
         """
         band = profile.revenue
         if band is None:
-            return self._result(Verdict.TO_CONFIRM)
+            # Pending: once the revenue question exists, "I'm not sure" should
+            # give To confirm again.
+            return self._result(Verdict.CONFIRM_BEFORE_APPLYING)
         return self._result(
             compare_band(band.minimum, band.maximum, self.min_cad, self.max_cad)
         )

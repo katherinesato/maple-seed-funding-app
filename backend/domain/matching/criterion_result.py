@@ -1,8 +1,6 @@
 """CriterionResult: the verdict of one criterion for one profile.
 
 A value object: computed on every search and never stored.
-
-See Lesson 4, section 5 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations
@@ -28,7 +26,8 @@ class CriterionResult:
 
     Attributes:
         criterion (EligibilityCriterion): The rule that was evaluated.
-        verdict (Verdict): Fits, To confirm or Does not fit.
+        verdict (Verdict): Fits, To confirm, Does not fit or Confirm before
+            applying.
     """
 
     criterion: EligibilityCriterion

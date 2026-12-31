@@ -2,8 +2,6 @@
 
 One of the seven kinds of EligibilityCriterion (a concrete strategy of the
 Strategy pattern). Each kind has its own file, named after its class.
-
-See Lesson 4, section 4 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations
@@ -48,13 +46,14 @@ class OtherCriterion(EligibilityCriterion):
             raise ValueError(f"Unknown topic for an other rule: {self.topic!r}.")
 
     def evaluate(self, profile: BusinessProfile) -> CriterionResult:
-        """Always ask the person to check this rule.
+        """Always ask the person to check this rule before applying.
 
         Args:
             profile (BusinessProfile): The answers of the questionnaire (not
                 used: no question covers this topic).
 
         Returns:
-            CriterionResult: Always To confirm.
+            CriterionResult: Always Confirm before applying, which does not
+            change the level of the program.
         """
-        return self._result(Verdict.TO_CONFIRM)
+        return self._result(Verdict.CONFIRM_BEFORE_APPLYING)

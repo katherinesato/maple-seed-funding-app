@@ -4,8 +4,6 @@ The factory has a file of its own because it needs to know the seven kinds;
 kept in eligibility_criterion.py it would close a circle of imports (the
 kinds import the abstract class). It is a function, not a class, and the
 diagrams show it as "criterion_from_dict".
-
-See Lesson 4, section 4 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations

@@ -4,8 +4,6 @@ A government department, a Crown corporation, a non-profit organization or a
 financial institution. Many programs share one provider; a program knows its
 provider, and a provider does not keep a list of its programs (they are found
 through the repository).
-
-See Lesson 4, section 6 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations

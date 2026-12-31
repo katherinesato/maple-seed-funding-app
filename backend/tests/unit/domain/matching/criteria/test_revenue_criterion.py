@@ -1,7 +1,4 @@
-"""Unit tests for domain/matching/criteria/revenue_criterion.py (no files read).
-
-Each test follows a line of the rules table in Lesson 4, section 4.
-"""
+"""Unit tests for domain/matching/criteria/revenue_criterion.py (no files read)."""
 
 import pytest
 
@@ -19,9 +16,9 @@ def verdict(criterion, **answers):
     return criterion.evaluate(BusinessProfile(**answers)).verdict
 
 
-def test_revenue_is_to_confirm_while_it_is_not_asked():
+def test_revenue_is_confirm_before_applying_while_it_is_not_asked():
     rule = RevenueCriterion(position=1, explanation=TEXT, max_cad=10_000_000)
-    assert verdict(rule) is CONFIRM
+    assert verdict(rule) is Verdict.CONFIRM_BEFORE_APPLYING
 
 
 @pytest.mark.parametrize(

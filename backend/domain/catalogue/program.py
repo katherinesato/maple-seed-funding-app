@@ -4,8 +4,6 @@ A program knows its own eligibility criteria, so it is the one that evaluates
 a business against them (Information Expert). It asks each criterion to
 evaluate the profile without asking which kind of criterion it is: Program is
 the context of the Strategy pattern, and EligibilityCriterion is the strategy.
-
-See Lesson 4, section 6 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations
@@ -121,7 +119,7 @@ class Program:
         Returns:
             MatchResult: For example level=MatchLevel.MAYBE, with one
             CriterionResult per criterion, when the province fits and the
-            revenue rule is still to confirm.
+            person answered "I'm not sure" about the sector.
 
         Raises:
             ValueError: If the program is not Active (is_matchable() is

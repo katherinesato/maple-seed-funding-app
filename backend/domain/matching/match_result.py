@@ -3,8 +3,6 @@
 A value object: computed on every search and never stored, so a rule
 corrected by the curator counts at once. It holds one CriterionResult per
 criterion (criterion_result.py).
-
-See Lesson 4, section 5 (docs/Practical Guides/Aula-04-Design-de-objetos.pdf).
 """
 
 from __future__ import annotations
@@ -75,7 +73,8 @@ class MatchResult:
 
         Returns:
             MatchResult: For example level=MatchLevel.MAYBE when every result
-            is Fits except one To confirm.
+            is Fits except one To confirm, or level=MatchLevel.MATCH when the
+            results are Fits and Confirm before applying.
 
         Raises:
             ValueError: If results is empty.
@@ -91,15 +90,29 @@ class MatchResult:
 
         Returns:
             list[CriterionResult]: The results whose verdict is To confirm,
-            in order; for example the revenue rule while revenue is not asked.
+            in order; for example the size rule when the business has 50 to
+            499 employees and the program accepts up to 100.
         """
         return [r for r in self.results if r.verdict is Verdict.TO_CONFIRM]
+
+    @property
+    def confirm_before_applying(self) -> list[CriterionResult]:
+        """The rules the questionnaire does not cover, to check before applying.
+
+        Returns:
+            list[CriterionResult]: The results whose verdict is Confirm before
+            applying, in order; for example the assessment rule of IRAP.
+        """
+        return [
+            r for r in self.results if r.verdict is Verdict.CONFIRM_BEFORE_APPLYING
+        ]
 
     def sort_key(self) -> tuple[int, int, str]:
         """The key that orders the results page.
 
         Match comes before Maybe, and Maybe before Not a match; inside a
-        level, fewer items to confirm come first, then the English title.
+        level, fewer items To confirm come first (Confirm before applying
+        items are not counted), then the English title.
 
         Returns:
             tuple[int, int, str]: For example (1, 2, "canexport smes") for a
@@ -115,16 +128,22 @@ class MatchResult:
 def _combine(results: tuple[CriterionResult, ...]) -> MatchLevel:
     """Combine the verdicts with a logical AND, not a vote.
 
+    Only the rules the questionnaire covers decide the level; Confirm before
+    applying is left out of the AND and shown apart on the results page.
+
     Args:
         results (tuple[CriterionResult, ...]): The verdicts of one program.
 
     Returns:
         MatchLevel: NOT_A_MATCH if any verdict is Does not fit; otherwise
-        MAYBE if any is To confirm; otherwise MATCH.
+        MAYBE if any is To confirm; otherwise MAYBE if every verdict is
+        Confirm before applying (no rule could be assessed); otherwise MATCH.
     """
     verdicts = {r.verdict for r in results}
     if Verdict.DOES_NOT_FIT in verdicts:
         return MatchLevel.NOT_A_MATCH
     if Verdict.TO_CONFIRM in verdicts:
+        return MatchLevel.MAYBE
+    if verdicts == {Verdict.CONFIRM_BEFORE_APPLYING}:
         return MatchLevel.MAYBE
     return MatchLevel.MATCH
