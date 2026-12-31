@@ -1,32 +1,27 @@
 """Integration test: the eight Active programs of programs.json give real levels.
 
-It reads the real file and builds each Active program with its provider and
-criteria, then evaluates real answers, so a change in the data or in the
-rules that breaks Match shows up here.
+It reads the real file through JsonProgramRepository and evaluates real
+answers, so a change in the data or in the rules that breaks Match shows up
+here.
 """
 
-import json
 from pathlib import Path
 
 import pytest
 
 from domain.accounts.business_profile import BusinessProfile
-from domain.catalogue.program import Program
-from domain.catalogue.provider import Provider
-from domain.localized_text import LocalizedText
-from domain.matching.criteria.criterion_from_dict import criterion_from_dict
 from domain.vocabulary import (
     EmployeeBand,
     Goal,
     MatchLevel,
     ProgramStatus,
-    ProviderLevel,
     Province,
     Sector,
     Structure,
-    SupportType,
     Verdict,
 )
+from repositories.json_program_repository import JsonProgramRepository
+from repositories.program_filters import ProgramFilters
 
 PROGRAMS_JSON = Path(__file__).resolve().parents[3] / "data" / "processed" / "programs.json"
 
@@ -43,42 +38,11 @@ ONTARIO_MANUFACTURER = BusinessProfile(
 )
 
 
-def text(record, field):
-    english = record.get(f"{field}_en")
-    if not english:
-        return None
-    return LocalizedText(en=english, fr=record.get(f"{field}_fr") or None)
-
-
 @pytest.fixture(scope="module")
 def active_programs():
-    catalogue = json.loads(PROGRAMS_JSON.read_text(encoding="utf-8"))
-    providers = {
-        p["id"]: Provider(
-            id=p["id"],
-            name=text(p, "name"),
-            level=ProviderLevel(p["level"]),
-            region_code=p.get("region_code"),
-        )
-        for p in catalogue["providers"]
-    }
-    programs = {}
-    for p in catalogue["programs"]:
-        if p["status"] != ProgramStatus.ACTIVE:
-            continue
-        programs[p["slug"]] = Program(
-            id=p["id"],
-            slug=p["slug"],
-            title=text(p, "title"),
-            summary=text(p, "summary"),
-            description=text(p, "description"),
-            provider=providers[p["provider_id"]],
-            support_type=SupportType(p["support_type"]),
-            regions=tuple(p["regions"]),
-            status=ProgramStatus.ACTIVE,
-            criteria=tuple(criterion_from_dict(rule) for rule in p["criteria"]),
-        )
-    return programs
+    repository = JsonProgramRepository(PROGRAMS_JSON)
+    active = repository.find_by_filters(ProgramFilters(statuses={ProgramStatus.ACTIVE}))
+    return {program.slug: program for program in active}
 
 
 def test_the_catalogue_has_eight_active_programs(active_programs):
