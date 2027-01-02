@@ -26,9 +26,28 @@ echo Instalando as dependencias ...
 ".venv\Scripts\python.exe" -m pip install -r backend\requirements.txt --quiet
 
 echo.
-echo Rodando os testes ...
+echo Rodando os testes do back end ...
 cd backend
 "..\.venv\Scripts\python.exe" -m pytest
+
 echo.
-echo Pronto. Se apareceu "passed" em verde e nenhum "failed", o ambiente esta funcionando.
+where npm >nul 2>nul
+if not %errorlevel%==0 (
+  echo Nao encontrei o Node.js. Instale a versao LTS em https://nodejs.org/en/download ,
+  echo feche o VS Code por completo e rode este arquivo de novo.
+  pause
+  exit /b 1
+)
+
+echo Instalando as bibliotecas do front end ...
+cd /d "%~dp0frontend"
+call npm install --no-fund --no-audit
+
+echo.
+echo Rodando os testes do front end ...
+call npm test
+
+echo.
+echo Pronto. Se os dois conjuntos de testes (o do Python e o do front end) mostraram
+echo "passed" e nenhum "failed", o ambiente esta funcionando.
 pause

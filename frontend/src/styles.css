@@ -1,0 +1,68 @@
+/*
+ * The look of the prototype (direction A, porcelain): colours, type and
+ * corners. The fonts Newsreader and IBM Plex Sans are named here; until they
+ * are served by the site, the browser uses the fallbacks after them.
+ */
+:root {
+  --navy: #13233d;
+  --amber: #9c5b12;
+  --background: #f8f8f6;
+  --surface: #ffffff;
+  --highlight: #f1f1ee;
+  --border: #e4e4df;
+  --text: #13233d;
+  --text-secondary: #66665f;
+  --radius-badge: 6px;
+  --radius-button: 10px;
+  --radius-card: 14px;
+  --radius-panel: 18px;
+  --font-title: 'Newsreader', Georgia, serif;
+  --font-text: 'IBM Plex Sans', system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 16px/1.5 var(--font-text);
+}
+
+.site-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 32px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+
+.brand {
+  font: 600 20px/1 var(--font-title);
+  color: var(--navy);
+}
+
+.brand-divider {
+  width: 1px;
+  height: 20px;
+  background: var(--border);
+}
+
+.brand-sub {
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 48px 32px;
+}
+
+h1 {
+  font: 500 40px/1.15 var(--font-title);
+  margin: 0 0 16px;
+}
