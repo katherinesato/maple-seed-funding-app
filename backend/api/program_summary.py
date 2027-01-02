@@ -9,7 +9,8 @@ from __future__ import annotations
 from pydantic import BaseModel, ConfigDict
 
 from domain.catalogue.program import Program
-from domain.vocabulary import Language, ProgramStatus, SupportType
+from domain.catalogue.region import Region
+from domain.vocabulary import Language, ProgramStatus, ProviderLevel, SupportType
 
 
 class ProgramSummary(BaseModel):
@@ -20,11 +21,17 @@ class ProgramSummary(BaseModel):
         title (str): The program's title.
         summary (str): One sentence about the program.
         provider (str): The name of the entity that offers the program.
+        provider_level (ProviderLevel): Federal, provincial, municipal and so
+            on, for the coloured tag of the card.
         support_type (SupportType): The kind of support, for example
             grants_and_funding.
         status (ProgramStatus): Listed, Needs review or Active, so the page can
             show "Criteria not yet reviewed".
         official_url (str | None): The official page, or None.
+        max_amount_cad (int | None): The largest amount in Canadian dollars,
+            or None when the source does not say.
+        regions (list[str]): The names of the regions where it applies, for
+            example ["All of Canada"]; empty when the source does not say.
     """
 
     model_config = ConfigDict(frozen=True)
@@ -33,9 +40,12 @@ class ProgramSummary(BaseModel):
     title: str
     summary: str
     provider: str
+    provider_level: ProviderLevel
     support_type: SupportType
     status: ProgramStatus
     official_url: str | None = None
+    max_amount_cad: int | None = None
+    regions: list[str] = []
 
     @classmethod
     def from_program(cls, program: Program, language: Language) -> ProgramSummary:
@@ -55,6 +65,7 @@ class ProgramSummary(BaseModel):
             title=program.title.in_language(language),
             summary=program.summary.in_language(language),
             provider=program.provider.name.in_language(language),
+            provider_level=program.provider.level,
             support_type=program.support_type,
             status=program.status,
             official_url=(
@@ -62,4 +73,6 @@ class ProgramSummary(BaseModel):
                 if program.official_url is not None
                 else None
             ),
+            max_amount_cad=program.max_amount_cad,
+            regions=[Region.from_code(code).name.in_language(language) for code in program.regions],
         )

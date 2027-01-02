@@ -1,59 +1,42 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen } from '@testing-library/react'
 import { describe, expect, test } from 'vitest'
 import ProgramResultCard from '../../src/components/ProgramResultCard.tsx'
-import { SCREEN_LABELS } from '../../src/ScreenLabels.ts'
+import { FIND_MY_SUPPORT_LABELS } from '../../src/labels/FindMySupportLabels.ts'
 import { CSBFP, IRAP } from './fixtures.ts'
 
+const EN = FIND_MY_SUPPORT_LABELS.en
+
 describe('ProgramResultCard', () => {
-  test('shows the title, the provider, the summary and the badge', () => {
-    render(<ProgramResultCard program={IRAP} labels={SCREEN_LABELS.en} />)
+  test('shows the tags, the name and the entity', () => {
+    render(<ProgramResultCard program={IRAP} labels={EN} />)
+    expect(screen.getByText('Federal government')).toBeInTheDocument()
+    expect(screen.getByText('Matches criteria')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'IRAP financial assistance' })).toBeInTheDocument()
     expect(screen.getByText('National Research Council Canada')).toBeInTheDocument()
-    expect(screen.getByText('Advice and funding for innovative small businesses.')).toBeInTheDocument()
-    expect(screen.getByText('Matches criteria')).toBeInTheDocument()
   })
 
-  test('marks each rule with its verdict', () => {
-    render(<ProgramResultCard program={IRAP} labels={SCREEN_LABELS.en} />)
-    expect(screen.getByLabelText('Fits')).toHaveTextContent('\u2713')
-    expect(screen.getByLabelText('To confirm')).toHaveTextContent('?')
-    expect(screen.getByLabelText('Does not fit')).toHaveTextContent('\u2717')
+  test('lists every rule, the ones to confirm before applying last', () => {
+    render(<ProgramResultCard program={IRAP} labels={EN} />)
+    const lines = screen.getAllByRole('listitem').map((li) => li.textContent)
+    expect(lines).toEqual([
+      '\u2713Offered across Canada.',
+      '?Up to 499 employees.',
+      '\u2013For-profit businesses only.',
+      '?An advisor assesses the project.',
+    ])
   })
 
-  test('links a rule to the page it comes from', () => {
-    render(<ProgramResultCard program={IRAP} labels={SCREEN_LABELS.en} />)
-    expect(screen.getByRole('link', { name: 'Source' })).toHaveAttribute('href', 'https://nrc.canada.ca/irap')
-  })
-
-  test('lists the rules to confirm before applying apart', () => {
-    render(<ProgramResultCard program={IRAP} labels={SCREEN_LABELS.en} />)
-    const part = screen.getByRole('heading', { name: 'Confirm before applying' }).closest('section')!
-    expect(within(part).getByText(/An advisor assesses the project/)).toBeInTheDocument()
-  })
-
-  test('has no confirm before applying part when there is nothing to confirm', () => {
-    render(<ProgramResultCard program={CSBFP} labels={SCREEN_LABELS.en} />)
-    expect(screen.queryByRole('heading', { name: 'Confirm before applying' })).not.toBeInTheDocument()
-  })
-
-  test('opens the official site in a new tab', () => {
-    render(<ProgramResultCard program={IRAP} labels={SCREEN_LABELS.en} />)
-    const link = screen.getByRole('link', { name: /Official site/ })
-    expect(link).toHaveAttribute('href', 'https://nrc.canada.ca/en/support-technology-innovation')
+  test('links to the official site in a new tab', () => {
+    render(<ProgramResultCard program={IRAP} labels={EN} />)
+    const link = screen.getByRole('link', { name: 'Official site' })
+    expect(link).toHaveAttribute('href', IRAP.official_url)
     expect(link).toHaveAttribute('target', '_blank')
   })
 
-  test('shows no official link when the program has none', () => {
-    render(<ProgramResultCard program={CSBFP} labels={SCREEN_LABELS.en} />)
-    expect(screen.queryByRole('link', { name: /Official site/ })).not.toBeInTheDocument()
-  })
-
-  test('uses the words of the page language', () => {
-    render(<ProgramResultCard program={IRAP} labels={SCREEN_LABELS.fr} />)
-    expect(screen.getByText('Correspond aux crit\u00e8res')).toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: '\u00c0 confirmer avant de pr\u00e9senter une demande' }),
-    ).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Site officiel/ })).toBeInTheDocument()
+  test('an unknown entity has no tag and no link is drawn without an address', () => {
+    render(<ProgramResultCard program={CSBFP} labels={EN} />)
+    expect(screen.getByText('Probably not a match')).toBeInTheDocument()
+    expect(screen.queryByText('Federal government')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
   })
 })

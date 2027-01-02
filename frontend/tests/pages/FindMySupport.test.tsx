@@ -1,115 +1,100 @@
-import { render, screen } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
-import FindMySupport from '../../src/pages/FindMySupport.tsx'
-import { SCREEN_LABELS } from '../../src/ScreenLabels.ts'
-import { fakeClient } from '../fakeClient.ts'
+import { renderPage } from '../renderPage.tsx'
 
-function draw(options: Parameters<typeof fakeClient>[0] = {}, language: 'en' | 'fr' = 'en') {
-  const fake = fakeClient(options)
-  const view = render(<FindMySupport client={fake.client} language={language} labels={SCREEN_LABELS[language]} />)
-  return { ...fake, view }
+async function start(path = '/find-my-support', options = {}) {
+  const fake = renderPage(path, options)
+  await userEvent.click(screen.getByRole('button', { name: /^(Start|Commencer)/ }))
+  return fake
 }
 
-async function answerBoth() {
-  await userEvent.click(await screen.findByLabelText('Ontario'))
+async function answerAll() {
+  await userEvent.click(await screen.findByRole('radio', { name: 'Ontario' }))
   await userEvent.click(screen.getByRole('button', { name: 'Next' }))
-  await userEvent.click(screen.getByLabelText("I'm not sure"))
+  await userEvent.click(screen.getByRole('radio', { name: 'Incorporated, for-profit' }))
+  await userEvent.click(screen.getByRole('button', { name: 'See my results' }))
 }
 
 describe('FindMySupport', () => {
-  test('shows a message while the questions arrive, then the first question', async () => {
-    draw()
-    expect(screen.getByText('Loading the questions\u2026')).toBeInTheDocument()
+  test('opens on the welcome card of the prototype', () => {
+    renderPage('/find-my-support')
+    expect(screen.getByRole('heading', { name: 'Find the support that fits your business' })).toBeInTheDocument()
+    expect(screen.getByText('About 2 minutes, no account needed')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Prefer to browse? Search by filters' })).toHaveAttribute('href', '/search')
+  })
+
+  test('Start shows question 1 with the pill of programs that still match', async () => {
+    await start()
     expect(await screen.findByText('Question 1 of 2')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Where is your business based?' })).toBeInTheDocument()
+    expect(await screen.findByText('1 of 2 programs still match')).toBeInTheDocument()
   })
 
-  test('asks for the questions in the page language', async () => {
-    const { questionsAsked } = draw({}, 'fr')
-    expect(await screen.findByText('Question 1 sur 2')).toBeInTheDocument()
-    expect(questionsAsked).toEqual(['fr'])
-  })
-
-  test('Next stays off until the question is answered and Back is off on question 1', async () => {
-    draw()
-    await screen.findByText('Question 1 of 2')
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Back' })).toBeDisabled()
-    await userEvent.click(screen.getByLabelText('Ontario'))
-    expect(screen.getByRole('button', { name: 'Next' })).toBeEnabled()
-  })
-
-  test('Back returns to the previous question and keeps its answer', async () => {
-    draw()
-    await userEvent.click(await screen.findByLabelText('Ontario'))
+  test('only the structure question offers I am not sure', async () => {
+    await start()
+    await userEvent.click(await screen.findByRole('radio', { name: 'Ontario' }))
+    expect(screen.queryByRole('radio', { name: "I'm not sure" })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: 'Next' }))
-    expect(screen.getByText('Question 2 of 2')).toBeInTheDocument()
-    await userEvent.click(screen.getByRole('button', { name: 'Back' }))
-    expect(screen.getByLabelText('Ontario')).toBeChecked()
+    expect(screen.getByRole('radio', { name: "I'm not sure" })).toBeInTheDocument()
   })
 
-  test('the last question shows See my results and sends the answers with null for not sure', async () => {
-    const { matches } = draw()
-    await answerBoth()
-    await userEvent.click(screen.getByRole('button', { name: 'See my results' }))
-    expect(matches).toEqual([{ province: 'ON', employees: null, language: 'en' }])
+  test('each answer asks POST /match again for the pill', async () => {
+    const fake = await start()
+    await userEvent.click(await screen.findByRole('radio', { name: 'Ontario' }))
+    await waitFor(() => expect(fake.matches.at(-1)).toEqual({ province: 'ON', language: 'en' }))
   })
 
-  test('shows the groups of results', async () => {
-    draw()
-    await answerBoth()
-    await userEvent.click(screen.getByRole('button', { name: 'See my results' }))
-    expect(await screen.findByRole('heading', { name: 'Matches the published criteria (1)' })).toBeInTheDocument()
+  test('Back on question 1 returns to the welcome card', async () => {
+    await start()
+    await userEvent.click(await screen.findByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('button', { name: /Start/ })).toBeInTheDocument()
+  })
+
+  test('See my results shows the answers, the groups and the checklist', async () => {
+    const fake = await start()
+    await answerAll()
+    expect(await screen.findByRole('heading', { name: 'Your results' })).toBeInTheDocument()
+    expect(fake.matches.at(-1)).toEqual({ province: 'ON', structure: 'for_profit_corporation', language: 'en' })
+    expect(screen.getByRole('heading', { name: 'Matches the published criteria (1)' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Possible, needs confirming (0)' })).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Probably not a match (1)' })).toBeInTheDocument()
-    expect(screen.queryByRole('heading', { name: /Possible, needs confirming/ })).not.toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Before you apply' })).toBeInTheDocument()
+    expect(screen.queryByText('Keep these results')).not.toBeInTheDocument()
   })
 
-  test('says it is checking the rules while the API answers', async () => {
-    const fake = fakeClient()
-    let answer: (value: { results: [] }) => void = () => {}
-    const slow = { ...fake.client, match: () => new Promise<{ results: [] }>((resolve) => (answer = resolve)) }
-    render(<FindMySupport client={slow} language="en" labels={SCREEN_LABELS.en} />)
-    await answerBoth()
-    await userEvent.click(screen.getByRole('button', { name: 'See my results' }))
-    expect(screen.getByText('Checking the rules\u2026')).toBeInTheDocument()
-    answer({ results: [] })
-    expect(await screen.findByRole('button', { name: 'Change my answers' })).toBeInTheDocument()
-  })
-
-  test('Change my answers goes back to question 1 with every answer kept', async () => {
-    draw()
-    await answerBoth()
-    await userEvent.click(screen.getByRole('button', { name: 'See my results' }))
-    await userEvent.click(await screen.findByRole('button', { name: 'Change my answers' }))
+  test('Edit on an answer goes back to its question, keeping the answers', async () => {
+    await start()
+    await answerAll()
+    await userEvent.click(await screen.findByRole('button', { name: /Ontario/ }))
     expect(screen.getByText('Question 1 of 2')).toBeInTheDocument()
-    expect(screen.getByLabelText('Ontario')).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'Ontario' })).toHaveAttribute('aria-checked', 'true')
   })
 
-  test('when POST /match fails it says so and keeps the answers', async () => {
-    draw({ failMatch: true })
-    await answerBoth()
-    await userEvent.click(screen.getByRole('button', { name: 'See my results' }))
+  test('when the API fails, the message offers Try again', async () => {
+    await start('/find-my-support', { failMatch: true })
+    await answerAll()
     expect(await screen.findByRole('alert')).toHaveTextContent('We could not reach the service.')
-    expect(screen.getByLabelText("I'm not sure")).toBeChecked()
+    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument()
   })
 
-  test('when the questions cannot be loaded, Try again asks once more', async () => {
-    const { questionsAsked } = draw({ failQuestions: 1 })
-    expect(await screen.findByRole('alert')).toHaveTextContent('We could not reach the service.')
-    await userEvent.click(screen.getByRole('button', { name: 'Try again' }))
+  test('the questions are asked again after Try again', async () => {
+    const fake = await start('/find-my-support', { failQuestions: 1 })
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
     expect(await screen.findByText('Question 1 of 2')).toBeInTheDocument()
-    expect(questionsAsked).toEqual(['en', 'en'])
+    expect(fake.questionsAsked).toHaveLength(2)
   })
 
-  test('a change of language brings the results again in that language', async () => {
-    const fake = fakeClient()
-    const { rerender } = render(<FindMySupport client={fake.client} language="en" labels={SCREEN_LABELS.en} />)
-    await answerBoth()
-    await userEvent.click(screen.getByRole('button', { name: 'See my results' }))
-    await screen.findByRole('heading', { name: 'IRAP financial assistance' })
-    rerender(<FindMySupport client={fake.client} language="fr" labels={SCREEN_LABELS.fr} />)
+  test('FR while the results are open asks for them again in French', async () => {
+    await start()
+    await answerAll()
+    await screen.findByRole('heading', { name: 'Your results' })
+    await userEvent.click(screen.getByRole('link', { name: 'FR' }))
     expect(await screen.findByRole('heading', { name: 'Aide financi\u00e8re du PARI' })).toBeInTheDocument()
-    expect(fake.matches.map((request) => request.language)).toEqual(['en', 'fr'])
+    expect(screen.getByRole('heading', { name: 'Vos r\u00e9sultats' })).toBeInTheDocument()
+  })
+
+  test('the French page speaks French', async () => {
+    await start('/fr/find-my-support')
+    expect(await screen.findByText('Question 1 sur 2')).toBeInTheDocument()
   })
 })

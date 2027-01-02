@@ -105,4 +105,36 @@ describe('MapleSeedClient', () => {
     await new MapleSeedClient(fetchFn, 'http://localhost:8000').questions('en')
     expect(calls[0].url).toBe('http://localhost:8000/questions?language=en')
   })
+
+  test('programs writes every filter in the address, one parameter per value', async () => {
+    const { calls, fetchFn } = fakeFetch({ total: 0, results: [] })
+    await new MapleSeedClient(fetchFn).programs({
+      region: ['AB', 'CA'],
+      provider_level: ['federal'],
+      support_type: ['tax_credits'],
+      text: ' export ',
+      reviewed_only: true,
+      language: 'fr',
+      limit: 24,
+      offset: 48,
+    })
+    expect(calls[0].url).toBe(
+      '/api/programs?region=AB&region=CA&provider_level=federal&support_type=tax_credits&text=export&reviewed_only=true&language=fr&limit=24&offset=48',
+    )
+  })
+
+  test('programs leaves out the empty filters', async () => {
+    const { calls, fetchFn } = fakeFetch({ total: 0, results: [] })
+    await new MapleSeedClient(fetchFn).programs({ region: [], provider_level: [], support_type: [], text: '', reviewed_only: false, language: 'en', limit: 24, offset: 0 })
+    expect(calls[0].url).toBe('/api/programs?language=en&limit=24&offset=0')
+  })
+
+  test('program asks GET /api/programs/{slug} and reports a 404', async () => {
+    const found = fakeFetch({ slug: 'irap' })
+    await new MapleSeedClient(found.fetchFn).program('nrc irap', 'fr')
+    expect(found.calls[0].url).toBe('/api/programs/nrc%20irap?language=fr')
+    const missing = fakeFetch({ detail: 'Program not found' }, 404)
+    await expect(new MapleSeedClient(missing.fetchFn).program('x', 'en')).rejects.toThrow('The API answered 404.')
+  })
 })
+

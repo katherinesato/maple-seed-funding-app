@@ -1,4 +1,5 @@
 import type { CriterionVerdict } from './CriterionVerdict.ts'
+import type { ProviderLevel } from './ProviderLevel.ts'
 
 /**
  * One program in the answer of POST /match.
@@ -10,6 +11,7 @@ import type { CriterionVerdict } from './CriterionVerdict.ts'
  *   title (string): The program's title, in the language asked for.
  *   summary (string): One sentence about the program.
  *   provider (string): The name of the entity that offers the program.
+ *   provider_level (ProviderLevel): Federal, provincial and so on.
  *   official_url (string | null): The official page, or null.
  *   level ('match' | 'maybe' | 'not_a_match'): The group of the result.
  *   criteria (CriterionVerdict[]): The rules the questionnaire assessed.
@@ -21,6 +23,7 @@ export type ProgramMatch = {
   title: string
   summary: string
   provider: string
+  provider_level: ProviderLevel
   official_url: string | null
   level: 'match' | 'maybe' | 'not_a_match'
   criteria: CriterionVerdict[]

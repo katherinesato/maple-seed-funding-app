@@ -11,7 +11,7 @@ from pydantic import BaseModel, ConfigDict
 
 from api.criterion_verdict import CriterionVerdict
 from domain.matching.match_result import MatchResult
-from domain.vocabulary import Language, MatchLevel, Verdict
+from domain.vocabulary import Language, MatchLevel, ProviderLevel, Verdict
 
 
 class ProgramMatch(BaseModel):
@@ -26,6 +26,8 @@ class ProgramMatch(BaseModel):
         title (str): The program's title.
         summary (str): One sentence about the program.
         provider (str): The name of the entity that offers the program.
+        provider_level (ProviderLevel): Federal, provincial and so on, for the
+            coloured tag of the result card.
         official_url (str | None): The official page, or None when the
             government file has no link.
         level (MatchLevel): Match, Maybe or Not a match.
@@ -40,6 +42,7 @@ class ProgramMatch(BaseModel):
     title: str
     summary: str
     provider: str
+    provider_level: ProviderLevel
     official_url: str | None = None
     level: MatchLevel
     criteria: list[CriterionVerdict]
@@ -66,6 +69,7 @@ class ProgramMatch(BaseModel):
             title=program.title.in_language(language),
             summary=program.summary.in_language(language),
             provider=program.provider.name.in_language(language),
+            provider_level=program.provider.level,
             official_url=(
                 program.official_url.in_language(language)
                 if program.official_url is not None

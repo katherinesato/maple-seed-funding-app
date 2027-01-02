@@ -1,5 +1,9 @@
+import type { Language } from '../Language.ts'
 import type { MatchRequest } from './MatchRequest.ts'
 import type { MatchResponse } from './MatchResponse.ts'
+import type { ProgramDetail } from './ProgramDetail.ts'
+import type { ProgramListResponse } from './ProgramListResponse.ts'
+import type { ProgramQuery } from './ProgramQuery.ts'
 import type { QuestionnaireResponse } from './QuestionnaireResponse.ts'
 
 /**
@@ -44,7 +48,7 @@ export class MapleSeedClient {
    * Raises:
    *   Error: If the API cannot be reached or answers with an error code.
    */
-  async questions(language: 'en' | 'fr'): Promise<QuestionnaireResponse> {
+  async questions(language: Language): Promise<QuestionnaireResponse> {
     const response = await this.fetchFn(`${this.baseUrl}/questions?language=${language}`)
     return this.read<QuestionnaireResponse>(response)
   }
@@ -70,6 +74,55 @@ export class MapleSeedClient {
       body: JSON.stringify(request),
     })
     return this.read<MatchResponse>(response)
+  }
+
+  /**
+   * Ask for one page of the program directory, with the filters ticked.
+   *
+   * Args:
+   *   query (ProgramQuery): The filters, the page and the language.
+   *
+   * Returns:
+   *   Promise<ProgramListResponse>: For example total=1615 and the first 20
+   *   programs when no filter is ticked.
+   *
+   * Raises:
+   *   Error: If the API answers with an error, for example 422.
+   */
+  async programs(query: ProgramQuery): Promise<ProgramListResponse> {
+    const params = new URLSearchParams()
+    for (const code of query.region) params.append('region', code)
+    for (const level of query.provider_level) params.append('provider_level', level)
+    for (const type of query.support_type) params.append('support_type', type)
+    if (query.text.trim()) params.set('text', query.text.trim())
+    if (query.reviewed_only) params.set('reviewed_only', 'true')
+    params.set('language', query.language)
+    params.set('limit', String(query.limit))
+    params.set('offset', String(query.offset))
+    const response = await this.fetchFn(`${this.baseUrl}/programs?${params.toString()}`)
+    return this.read<ProgramListResponse>(response)
+  }
+
+  /**
+   * Ask for the page of one program.
+   *
+   * Args:
+   *   slug (string): The program's name in the address, for example
+   *     "nrc-irap-financial-assistance".
+   *   language (Language): The language of the texts.
+   *
+   * Returns:
+   *   Promise<ProgramDetail>: For example IRAP with its five rules.
+   *
+   * Raises:
+   *   Error: If the API answers with an error, for example "The API answered
+   *     404." for a name that does not exist.
+   */
+  async program(slug: string, language: Language): Promise<ProgramDetail> {
+    const response = await this.fetchFn(
+      `${this.baseUrl}/programs/${encodeURIComponent(slug)}?language=${language}`,
+    )
+    return this.read<ProgramDetail>(response)
   }
 
   /**

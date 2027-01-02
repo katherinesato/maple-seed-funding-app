@@ -93,3 +93,16 @@ def test_the_questions_of_the_real_server(client):
     assert data["questions"][1]["options"][0] == {"value": "manufacturing", "label": "Fabrication"}
     answers = {q["key"]: q["options"][0]["value"] for q in data["questions"]}
     assert client.post("/match", json=answers).status_code == 200
+
+
+def test_the_search_filters_by_level_and_region_like_the_checkboxes(client):
+    federal = client.get("/programs", params={"provider_level": "federal", "limit": 100}).json()
+    assert federal["total"] > 0
+    assert {p["provider_level"] for p in federal["results"]} == {"federal"}
+    alberta = client.get("/programs", params={"region": "AB", "limit": 100}).json()
+    places = {name for p in alberta["results"] for name in p["regions"]}
+    assert places <= {"Alberta", "All of Canada"}
+
+
+def test_an_unknown_region_is_refused(client):
+    assert client.get("/programs", params={"region": "XX"}).status_code == 422

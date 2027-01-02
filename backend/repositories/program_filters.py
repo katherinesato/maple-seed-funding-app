@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from domain.catalogue.region import REGION_CODES, is_within
-from domain.vocabulary import ProgramStatus, SupportType
+from domain.vocabulary import ProgramStatus, ProviderLevel, SupportType
 
 if TYPE_CHECKING:
     from domain.catalogue.program import Program
@@ -32,6 +32,9 @@ class ProgramFilters:
             this filter.
         support_types (frozenset[SupportType]): Keep only programs of one of
             these types, for example {SupportType.TAX_CREDITS}.
+        provider_levels (frozenset[ProviderLevel]): Keep only programs offered
+            by one of these kinds of entity, for example
+            {ProviderLevel.FEDERAL}.
         text (str): Keep only programs whose title or summary, in English or
             French, contains these words, ignoring capitals.
         reviewed_only (bool): Keep only programs whose criteria a curator has
@@ -44,6 +47,7 @@ class ProgramFilters:
     statuses: frozenset[ProgramStatus] = frozenset()
     regions: frozenset[str] = frozenset()
     support_types: frozenset[SupportType] = frozenset()
+    provider_levels: frozenset[ProviderLevel] = frozenset()
     text: str = ""
     reviewed_only: bool = False
 
@@ -57,6 +61,7 @@ class ProgramFilters:
         object.__setattr__(self, "statuses", frozenset(self.statuses))
         object.__setattr__(self, "regions", frozenset(self.regions))
         object.__setattr__(self, "support_types", frozenset(self.support_types))
+        object.__setattr__(self, "provider_levels", frozenset(self.provider_levels))
         unknown = self.regions - REGION_CODES
         if unknown:
             raise ValueError(f"unknown region codes: {sorted(unknown)}")
@@ -79,6 +84,8 @@ class ProgramFilters:
         if self.reviewed_only and program.status is not ProgramStatus.ACTIVE:
             return False
         if self.support_types and program.support_type not in self.support_types:
+            return False
+        if self.provider_levels and program.provider.level not in self.provider_levels:
             return False
         if self.regions and not any(
             is_within(wanted, area) for wanted in self.regions for area in program.regions

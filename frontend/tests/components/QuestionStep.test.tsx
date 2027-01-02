@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, test, vi } from 'vitest'
 import type { Question } from '../../src/api/Question.ts'
 import QuestionStep from '../../src/components/QuestionStep.tsx'
-import { SCREEN_LABELS } from '../../src/ScreenLabels.ts'
+import { FIND_MY_SUPPORT_LABELS } from '../../src/labels/FindMySupportLabels.ts'
 
 const EMPLOYEES: Question = {
   key: 'employees',
@@ -16,83 +16,76 @@ const EMPLOYEES: Question = {
   ],
 }
 
-function draw(answer: string | null | undefined, onAnswer = vi.fn()) {
-  render(
-    <QuestionStep
-      question={EMPLOYEES}
-      position={3}
-      total={5}
-      answer={answer}
-      notSureLabel="I'm not sure"
-      labels={SCREEN_LABELS.en}
-      onAnswer={onAnswer}
-    />,
-  )
-  return onAnswer
+function draw(overrides: Partial<React.ComponentProps<typeof QuestionStep>> = {}) {
+  const props = {
+    question: EMPLOYEES,
+    position: 3,
+    total: 5,
+    stillMatch: '6 of 8 programs still match',
+    answer: undefined,
+    notSureLabel: null,
+    labels: FIND_MY_SUPPORT_LABELS.en,
+    onAnswer: vi.fn(),
+    onBack: vi.fn(),
+    onNext: vi.fn(),
+    isLast: false,
+    ...overrides,
+  }
+  render(<QuestionStep {...props} />)
+  return props
 }
 
 describe('QuestionStep', () => {
-  test('shows the counter, the question and its help line', () => {
-    draw(undefined)
+  test('shows the counter, the pill, the question and its help line', () => {
+    draw()
     expect(screen.getByText('Question 3 of 5')).toBeInTheDocument()
+    expect(screen.getByText('6 of 8 programs still match')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'How many employees do you have?' })).toBeInTheDocument()
     expect(screen.getByText('Include full-time and part-time staff.')).toBeInTheDocument()
   })
 
-  test('offers every option and then I am not sure', () => {
-    draw(undefined)
-    const labels = screen.getAllByRole('radio').map((radio) => radio.parentElement?.textContent)
-    expect(labels).toEqual(['1 to 9', '10 to 49', "I'm not sure"])
+  test('offers the options, and I am not sure only when asked to', () => {
+    draw()
+    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual(['1 to 9', '10 to 49'])
+    draw({ notSureLabel: "I'm not sure" })
+    expect(screen.getAllByRole('radio')).toHaveLength(5)
   })
 
-  test('tells the page the code of the option clicked', async () => {
-    const onAnswer = draw(undefined)
-    await userEvent.click(screen.getByLabelText('10 to 49'))
-    expect(onAnswer).toHaveBeenCalledWith('small')
+  test('tells the page the code of the option clicked, or null when not sure', async () => {
+    const props = draw({ notSureLabel: "I'm not sure" })
+    await userEvent.click(screen.getByRole('radio', { name: '10 to 49' }))
+    await userEvent.click(screen.getByRole('radio', { name: "I'm not sure" }))
+    expect(props.onAnswer).toHaveBeenNthCalledWith(1, 'small')
+    expect(props.onAnswer).toHaveBeenNthCalledWith(2, null)
   })
 
-  test('sends null when the person is not sure', async () => {
-    const onAnswer = draw(undefined)
-    await userEvent.click(screen.getByLabelText("I'm not sure"))
-    expect(onAnswer).toHaveBeenCalledWith(null)
+  test('marks the answer chosen, and null as I am not sure', () => {
+    draw({ answer: 'micro' })
+    expect(screen.getByRole('radio', { name: '1 to 9' })).toHaveAttribute('aria-checked', 'true')
+    draw({ answer: null, notSureLabel: 'Not sure' })
+    expect(screen.getByRole('radio', { name: 'Not sure' })).toHaveAttribute('aria-checked', 'true')
   })
 
-  test('marks the answer already chosen', () => {
-    draw('micro')
-    expect(screen.getByLabelText('1 to 9')).toBeChecked()
-    expect(screen.getByLabelText("I'm not sure")).not.toBeChecked()
+  test('Next waits for an answer; the last question says See my results', async () => {
+    const props = draw()
+    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled()
+    await userEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(props.onBack).toHaveBeenCalled()
+    const last = draw({ answer: 'micro', isLast: true })
+    await userEvent.click(screen.getByRole('button', { name: 'See my results' }))
+    expect(last.onNext).toHaveBeenCalled()
   })
 
-  test('marks I am not sure when the answer is null', () => {
-    draw(null)
-    expect(screen.getByLabelText("I'm not sure")).toBeChecked()
-  })
-
-  test('nothing is marked before the first answer', () => {
-    draw(undefined)
-    for (const radio of screen.getAllByRole('radio')) {
-      expect(radio).not.toBeChecked()
-    }
-  })
-
-  test('explains why the site asks', () => {
-    draw(undefined)
+  test('explains why the site asks and that the answers stay in the session', () => {
+    draw()
     expect(screen.getByText('Why we ask.')).toBeInTheDocument()
     expect(screen.getByText('Eligibility is often based on business size.')).toBeInTheDocument()
+    expect(screen.getByText(FIND_MY_SUPPORT_LABELS.en.sessionNote)).toBeInTheDocument()
   })
 
-  test('uses the words of the page language', () => {
-    render(
-      <QuestionStep
-        question={EMPLOYEES}
-        position={1}
-        total={5}
-        answer={undefined}
-        notSureLabel="Je ne suis pas s\u00fbr(e)"
-        labels={SCREEN_LABELS.fr}
-        onAnswer={vi.fn()}
-      />,
-    )
+  test('has no pill while the count is unknown, and speaks French', () => {
+    draw({ stillMatch: null, labels: FIND_MY_SUPPORT_LABELS.fr, position: 1 })
+    expect(screen.queryByRole('status')).not.toBeInTheDocument()
     expect(screen.getByText('Question 1 sur 5')).toBeInTheDocument()
     expect(screen.getByText('Pourquoi nous demandons.')).toBeInTheDocument()
   })

@@ -1,3 +1,5 @@
+import type { Language } from '../Language.ts'
+
 /**
  * The JSON that POST /match receives: the five answers and the language.
  *
@@ -20,5 +22,5 @@ export type MatchRequest = {
   employees?: string | null
   goal?: string | null
   structure?: string | null
-  language: 'en' | 'fr'
+  language: Language
 }

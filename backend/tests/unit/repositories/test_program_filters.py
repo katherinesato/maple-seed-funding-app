@@ -6,7 +6,7 @@ from domain.catalogue.program import Program
 from domain.catalogue.provider import Provider
 from domain.localized_text import LocalizedText
 from domain.matching.criteria.province_criterion import ProvinceCriterion
-from domain.vocabulary import ProgramStatus, SupportType
+from domain.vocabulary import ProgramStatus, ProviderLevel, SupportType
 from repositories.program_filters import ProgramFilters
 
 PROVIDER = Provider(id=1, name=LocalizedText(en="A ministry"))
@@ -54,6 +54,13 @@ def test_support_type_filter():
     loans = ProgramFilters(support_types={SupportType.LOANS_AND_CAPITAL})
     assert not loans.matches(program())
     assert loans.matches(program(support_type=SupportType.LOANS_AND_CAPITAL))
+
+
+def test_provider_level_filter():
+    federal = ProgramFilters(provider_levels={ProviderLevel.FEDERAL})
+    assert not federal.matches(program())
+    city = Provider(id=2, name=LocalizedText(en="A city"), level=ProviderLevel.MUNICIPAL)
+    assert ProgramFilters(provider_levels={ProviderLevel.MUNICIPAL}).matches(program(provider=city))
 
 
 @pytest.mark.parametrize(

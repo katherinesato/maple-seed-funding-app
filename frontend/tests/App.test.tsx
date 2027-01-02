@@ -1,41 +1,32 @@
-import { render, screen } from '@testing-library/react'
+import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
-import App from '../src/App.tsx'
-import { fakeClient } from './fakeClient.ts'
+import { renderPage } from './renderPage.tsx'
 
 describe('App', () => {
-  test('shows the header and the Find My Support page', async () => {
-    render(<App client={fakeClient().client} />)
-    expect(screen.getByText('Maple Seed')).toBeInTheDocument()
-    expect(screen.getByText('Funding Guide')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Find My Support' })).toBeInTheDocument()
-    expect(await screen.findByText('Question 1 of 2')).toBeInTheDocument()
+  test('each address shows its page inside the header and the footer', () => {
+    renderPage('/about')
+    expect(screen.getByRole('navigation', { name: 'Main' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { level: 1, name: 'About the project' })).toBeInTheDocument()
+    expect(screen.getByText('Independent, non-commercial learning project.')).toBeInTheDocument()
   })
 
-  test('starts in English and offers French', () => {
-    render(<App client={fakeClient().client} />)
-    expect(screen.getByRole('button', { name: 'Fran\u00e7ais' })).toHaveTextContent('FR')
-    expect(document.documentElement.lang).toBe('en')
+  test('the menu moves between pages without reloading', async () => {
+    renderPage('/')
+    await userEvent.click(screen.getByRole('link', { name: 'Search' }))
+    expect(screen.getByRole('heading', { name: 'Program Directory' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Search' })).toHaveAttribute('aria-current', 'page')
   })
 
-  test('the switch changes every text and asks for the questions in French', async () => {
-    const fake = fakeClient()
-    render(<App client={fake.client} />)
-    await screen.findByText('Question 1 of 2')
-    await userEvent.click(screen.getByRole('button', { name: 'Fran\u00e7ais' }))
-    expect(screen.getByText('Guide de financement')).toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Trouver mon aide' })).toBeInTheDocument()
-    expect(await screen.findByText('Question 1 sur 2')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'English' })).toHaveTextContent('EN')
+  test('FR opens the same page in French and tells the browser', async () => {
+    renderPage('/about')
+    await userEvent.click(screen.getByRole('link', { name: 'FR' }))
+    expect(screen.getByRole('heading', { level: 1, name: '\u00c0 propos du projet' })).toBeInTheDocument()
     expect(document.documentElement.lang).toBe('fr')
-    expect(fake.questionsAsked).toEqual(['en', 'fr'])
   })
 
-  test('the answers stay when the language changes', async () => {
-    render(<App client={fakeClient().client} />)
-    await userEvent.click(await screen.findByLabelText('Ontario'))
-    await userEvent.click(screen.getByRole('button', { name: 'Fran\u00e7ais' }))
-    expect(await screen.findByLabelText('Ontario')).toBeChecked()
+  test('an unknown address goes to Home', () => {
+    renderPage('/nowhere')
+    expect(screen.getByRole('heading', { level: 1, name: /Find the support your business qualifies for/ })).toBeInTheDocument()
   })
 })

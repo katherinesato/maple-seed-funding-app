@@ -8,11 +8,12 @@ from domain.localized_text import LocalizedText
 from domain.matching.criteria.other_criterion import OtherCriterion
 from domain.matching.criteria.province_criterion import ProvinceCriterion
 from domain.matching.criteria.size_criterion import SizeCriterion
-from domain.vocabulary import Language, MatchLevel, ProgramStatus, Province, SupportType, Verdict
+from domain.vocabulary import Language, MatchLevel, ProgramStatus, ProviderLevel, Province, SupportType, Verdict
 
 PROVIDER = Provider(
     id=1,
     name=LocalizedText(en="National Research Council Canada", fr="Conseil national de recherches Canada"),
+    level=ProviderLevel.FEDERAL,
 )
 IN_CANADA = ProvinceCriterion(
     position=1, explanation=LocalizedText(en="In Canada.", fr="Au Canada."), regions=frozenset({"CA"})
@@ -86,9 +87,14 @@ def test_the_json_uses_the_contract_names():
         "title",
         "summary",
         "provider",
+        "provider_level",
         "official_url",
         "level",
         "criteria",
         "confirm_before_applying",
     ]
     assert data["level"] == "maybe"
+
+
+def test_the_card_gets_the_level_of_the_entity():
+    assert ProgramMatch.from_result(RESULT, Language.EN).provider_level is ProviderLevel.FEDERAL

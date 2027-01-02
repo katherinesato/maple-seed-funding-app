@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from api.program_query import ProgramQuery
-from domain.vocabulary import Language, SupportType
+from domain.vocabulary import Language, ProviderLevel, SupportType
 from repositories.program_filters import ProgramFilters
 
 
@@ -35,9 +35,23 @@ def test_another_province_means_programs_for_all_of_canada():
     assert ProgramQuery(province="OTHER").to_filters().regions == frozenset({"CA"})
 
 
+def test_ticked_regions_and_levels_become_filters():
+    query = ProgramQuery.model_validate(
+        {"region": ["AB", "CA"], "provider_level": ["federal", "non_profit"]}
+    )
+    assert query.to_filters() == ProgramFilters(
+        regions={"AB", "CA"},
+        provider_levels={ProviderLevel.FEDERAL, ProviderLevel.NON_PROFIT},
+    )
+
+
+def test_province_and_regions_add_up():
+    assert ProgramQuery(province="QC", region=["YT"]).to_filters().regions == frozenset({"QC", "YT"})
+
+
 @pytest.mark.parametrize(
     "data",
-    [{"province": "XX"}, {"limit": 101}, {"limit": 0}, {"offset": -1}, {"provnce": "ON"}],
+    [{"province": "XX"}, {"region": ["XX"]}, {"provider_level": ["galactic"]}, {"limit": 101}, {"limit": 0}, {"offset": -1}, {"provnce": "ON"}],
 )
 def test_wrong_parameters_are_refused(data):
     with pytest.raises(ValidationError):
