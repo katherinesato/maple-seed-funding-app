@@ -66,3 +66,146 @@ h1 {
   font: 500 40px/1.15 var(--font-title);
   margin: 0 0 16px;
 }
+
+/* Questionnaire (QuestionStep) */
+.question-step {
+  border: 0;
+  padding: 0;
+  margin: 0 0 24px;
+}
+
+.question-counter {
+  color: var(--text-secondary);
+  font-size: 14px;
+  margin: 0 0 4px;
+}
+
+.question-step legend h2 {
+  font: 500 28px/1.2 var(--font-title);
+  margin: 0 0 8px;
+}
+
+.question-help {
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  cursor: pointer;
+}
+
+.choice:has(input:checked) {
+  border: 1.5px solid var(--navy);
+  background: var(--highlight);
+}
+
+.why-we-ask {
+  margin-top: 16px;
+  color: var(--text-secondary);
+}
+
+/* Results (ResultGroup and ProgramResultCard) */
+.result-group {
+  margin: 32px 0;
+}
+
+.result-group h2 {
+  font: 500 24px/1.2 var(--font-title);
+  margin: 0 0 4px;
+}
+
+.group-description {
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+}
+
+.toggle,
+.official-link {
+  display: inline-block;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--navy);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.result-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-card);
+  padding: 20px 24px;
+  margin: 12px 0;
+}
+
+.result-card h3 {
+  margin: 8px 0 2px;
+  font-size: 18px;
+}
+
+.provider {
+  color: var(--text-secondary);
+  margin: 0 0 8px;
+}
+
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: var(--radius-badge);
+  background: var(--highlight);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.result-match .badge {
+  background: #e6f6ef;
+  color: #0b7a54;
+}
+
+.rules {
+  list-style: none;
+  padding: 0;
+  margin: 8px 0;
+}
+
+.rule {
+  padding: 2px 0;
+}
+
+.mark {
+  display: inline-block;
+  width: 1.2em;
+  font-weight: 700;
+}
+
+.rule-fits .mark {
+  color: #0b7a54;
+}
+
+.rule-does_not_fit .mark {
+  color: #b3261e;
+}
+
+.rule-to_confirm .mark,
+.rule-confirm_before_applying .mark {
+  color: var(--amber);
+}
+
+.confirm-before-applying h4 {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
