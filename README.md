@@ -142,7 +142,7 @@ Each program has a status:
 | MVP 1 online | The site published on AWS (EC2), with a domain and HTTPS | ⏭️ Next (by 5 January 2027) |
 | After MVP 1 | Accounts, saved list and PDF report, curator console, PostgreSQL, full accessibility review (WCAG 2.1 AA) | Later |
 
-Each feature was built end to end (domain, API, screen) and tested before the next one. The dated plan is in [`docs/06-Roadmap-ate-5-de-janeiro.pdf`](docs/06-Roadmap-ate-5-de-janeiro.pdf).
+Each feature was built end to end (domain, API, screen) and tested before the next one. The dated plan is in [`docs/06-Roadmap-to-5-January.pdf`](docs/06-Roadmap-to-5-January.pdf).
 
 ---
 
@@ -218,9 +218,9 @@ To rebuild the catalogue from the government file, run `importar.bat` (or `pytho
 | [`01-Product-and-Software-Design.pdf`](docs/01-Product-and-Software-Design.pdf) | The full design document: problem, users, use cases, UML models, architecture and decisions |
 | [`02-Software-Design-Diagrams.pdf`](docs/02-Software-Design-Diagrams.pdf) | The diagrams alone, explained step by step |
 | [`03-Prototype-Screens-EN-FR.pdf`](docs/03-Prototype-Screens-EN-FR.pdf) | Every prototype screen in English and French |
-| [`04-Proposta-do-Banco-de-Dados.pdf`](docs/04-Proposta-do-Banco-de-Dados.pdf) | The database schema proposal (Portuguese) |
-| [`05-Planilha-de-Criterios-dos-Programas.pdf`](docs/05-Planilha-de-Criterios-dos-Programas.pdf) | The eligibility rules of the first programs (Portuguese) |
-| [`06-Roadmap-ate-5-de-janeiro.pdf`](docs/06-Roadmap-ate-5-de-janeiro.pdf) | The dated plan up to the first public version (Portuguese) |
+| [`04-Database-Schema-Proposal.pdf`](docs/04-Database-Schema-Proposal.pdf) | The database schema proposal |
+| [`05-Program-Eligibility-Criteria.pdf`](docs/05-Program-Eligibility-Criteria.pdf) | The eligibility rules of the first programs, checked against the data model |
+| [`06-Roadmap-to-5-January.pdf`](docs/06-Roadmap-to-5-January.pdf) | The dated plan up to the first public version |
 
 ---
 
