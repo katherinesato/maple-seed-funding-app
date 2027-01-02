@@ -49,8 +49,10 @@ export default function QuestionStep({
   ]
   return (
     <fieldset className="question-step">
-      <p className="question-counter">{labels.questionOf(position, total)}</p>
+      {/* The counter sits inside the legend: a browser always draws the
+          legend first, so anything placed before it would appear below it. */}
       <legend>
+        <span className="question-counter">{labels.questionOf(position, total)}</span>
         <h2>{question.text}</h2>
       </legend>
       <p className="question-help">{question.help}</p>

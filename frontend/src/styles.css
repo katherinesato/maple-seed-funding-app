@@ -75,6 +75,7 @@ h1 {
 }
 
 .question-counter {
+  display: block;
   color: var(--text-secondary);
   font-size: 14px;
   margin: 0 0 4px;
@@ -208,4 +209,41 @@ h1 {
 .confirm-before-applying h4 {
   margin: 12px 0 0;
   font-size: 14px;
+}
+
+/* Header language switch and page buttons */
+.language-switch {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--navy);
+  font: 600 14px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.step-buttons {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.button {
+  padding: 10px 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-button);
+  background: var(--surface);
+  color: var(--navy);
+  font: 600 15px/1 var(--font-text);
+  cursor: pointer;
+}
+
+.button.primary {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: #ffffff;
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: default;
 }

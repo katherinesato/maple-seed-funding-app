@@ -27,6 +27,14 @@
  *   officialSite (string): The link to the program's official page.
  *   showWhy (string): The button that opens the "Not a match" group.
  *   hide (string): The button that closes it again.
+ *   pageTitle (string): The title of the Find My Support page.
+ *   brandSub (string): The words after "Maple Seed" in the header.
+ *   otherLanguage (string): The link that switches language, for example
+ *     "FR" on the English page.
+ *   otherLanguageName (string): The full name of that language, read by
+ *     screen readers.
+ *   loading (string): The message while the questions arrive.
+ *   tryAgain (string): The button that asks the API again after an error.
  */
 export type ScreenLabels = {
   questionOf: (n: number, total: number) => string
@@ -46,6 +54,12 @@ export type ScreenLabels = {
   officialSite: string
   showWhy: string
   hide: string
+  pageTitle: string
+  brandSub: string
+  otherLanguage: string
+  otherLanguageName: string
+  loading: string
+  tryAgain: string
 }
 
 /** The labels of the site in each of its two languages. */
@@ -81,6 +95,12 @@ export const SCREEN_LABELS: Record<'en' | 'fr', ScreenLabels> = {
     officialSite: 'Official site',
     showWhy: 'Show why',
     hide: 'Hide',
+    pageTitle: 'Find My Support',
+    brandSub: 'Funding Guide',
+    otherLanguage: 'FR',
+    otherLanguageName: 'Fran\u00e7ais',
+    loading: 'Loading the questions\u2026',
+    tryAgain: 'Try again',
   },
   fr: {
     questionOf: (n, total) => `Question ${n} sur ${total}`,
@@ -118,5 +138,11 @@ export const SCREEN_LABELS: Record<'en' | 'fr', ScreenLabels> = {
     officialSite: 'Site officiel',
     showWhy: 'Voir pourquoi',
     hide: 'Masquer',
+    pageTitle: 'Trouver mon aide',
+    brandSub: 'Guide de financement',
+    otherLanguage: 'EN',
+    otherLanguageName: 'English',
+    loading: 'Chargement des questions\u2026',
+    tryAgain: 'R\u00e9essayer',
   },
 }

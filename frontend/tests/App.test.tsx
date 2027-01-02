@@ -1,42 +1,41 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { describe, expect, test } from 'vitest'
 import App from '../src/App.tsx'
-
-const answer = (ok: boolean) => async () => new Response('{"status":"ok"}', { status: ok ? 200 : 502 })
+import { fakeClient } from './fakeClient.ts'
 
 describe('App', () => {
-  test('shows the name of the site', () => {
-    render(<App fetchFn={answer(true)} />)
+  test('shows the header and the Find My Support page', async () => {
+    render(<App client={fakeClient().client} />)
     expect(screen.getByText('Maple Seed')).toBeInTheDocument()
+    expect(screen.getByText('Funding Guide')).toBeInTheDocument()
     expect(screen.getByRole('heading', { name: 'Find My Support' })).toBeInTheDocument()
+    expect(await screen.findByText('Question 1 of 2')).toBeInTheDocument()
   })
 
-  test('says the API is running when /api/health answers', async () => {
-    render(<App fetchFn={answer(true)} />)
-    expect(await screen.findByText('The API is running.')).toBeInTheDocument()
+  test('starts in English and offers French', () => {
+    render(<App client={fakeClient().client} />)
+    expect(screen.getByRole('button', { name: 'Fran\u00e7ais' })).toHaveTextContent('FR')
+    expect(document.documentElement.lang).toBe('en')
   })
 
-  test('asks for the API at /api/health, through the proxy', async () => {
-    const asked: string[] = []
-    const fetchFn = async (url: string | URL | Request) => {
-      asked.push(String(url))
-      return new Response('{"status":"ok"}')
-    }
-    render(<App fetchFn={fetchFn as typeof fetch} />)
-    await screen.findByText('The API is running.')
-    expect(asked).toEqual(['/api/health'])
+  test('the switch changes every text and asks for the questions in French', async () => {
+    const fake = fakeClient()
+    render(<App client={fake.client} />)
+    await screen.findByText('Question 1 of 2')
+    await userEvent.click(screen.getByRole('button', { name: 'Fran\u00e7ais' }))
+    expect(screen.getByText('Guide de financement')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Trouver mon aide' })).toBeInTheDocument()
+    expect(await screen.findByText('Question 1 sur 2')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'English' })).toHaveTextContent('EN')
+    expect(document.documentElement.lang).toBe('fr')
+    expect(fake.questionsAsked).toEqual(['en', 'fr'])
   })
 
-  test('says the API is not running when the request fails', async () => {
-    const fail = async () => {
-      throw new TypeError('Failed to fetch')
-    }
-    render(<App fetchFn={fail} />)
-    expect(await screen.findByText(/The API is not running/)).toBeInTheDocument()
-  })
-
-  test('says the API is not running when it answers with an error', async () => {
-    render(<App fetchFn={answer(false)} />)
-    expect(await screen.findByText(/The API is not running/)).toBeInTheDocument()
+  test('the answers stay when the language changes', async () => {
+    render(<App client={fakeClient().client} />)
+    await userEvent.click(await screen.findByLabelText('Ontario'))
+    await userEvent.click(screen.getByRole('button', { name: 'Fran\u00e7ais' }))
+    expect(await screen.findByLabelText('Ontario')).toBeChecked()
   })
 })
