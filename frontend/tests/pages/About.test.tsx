@@ -25,6 +25,6 @@ describe('About', () => {
 
   test('credits the photographers', () => {
     renderPage('/about')
-    expect(screen.getByText(/Photos from Unsplash, by Filipp Romanovski/)).toBeInTheDocument()
+    expect(screen.getByText(/Photos from Unsplash, by GN Group/)).toBeInTheDocument()
   })
 })

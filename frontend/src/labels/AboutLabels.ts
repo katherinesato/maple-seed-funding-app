@@ -117,7 +117,7 @@ export const ABOUT_LABELS: Record<Language, AboutLabels> = {
     humanReview: "Human review",
     theGovernmentUpdatesThe: "The government updates the dataset from time to time. New or updated programs are marked Needs review and are published as Active once a curator has checked them. Eligibility rules are ready for a first set of ten programs, so you can try Find My Support from start to finish.",
     independentPlatform: "Independent platform",
-    photoCredits: "Photos from Unsplash, by Filipp Romanovski, Stefan Hiienurm, GB The Green Brand, Spencer Davis, J Dean, Daniel Thomas and Devin Berko.",
+    photoCredits: "Photos from Unsplash, by GN Group, Stefan Hiienurm, GB The Green Brand, Spencer Davis, J Dean, Daniel Thomas and Devin Berko.",
     thisIsAnIndependent: "This is an independent, non-commercial learning project. It is independent of the Government of Canada, of any educational institution and of the programs shown. The information is a helpful reference, and each program's official website remains the place to confirm details and apply.",
   },
   fr: {
@@ -172,7 +172,7 @@ export const ABOUT_LABELS: Record<Language, AboutLabels> = {
     humanReview: "Révision humaine",
     theGovernmentUpdatesThe: "Le gouvernement met à jour le jeu de données de temps à autre. Les programmes nouveaux ou modifiés sont marqués « À réviser » et publiés comme « Actifs » une fois vérifiés par un curateur. Les règles d'admissibilité sont prêtes pour un premier groupe de dix programmes, ce qui permet d'essayer « Trouver mon aide » du début à la fin.",
     independentPlatform: "Plateforme indépendante",
-    photoCredits: "Photos d’Unsplash, par Filipp Romanovski, Stefan Hiienurm, GB The Green Brand, Spencer Davis, J Dean, Daniel Thomas et Devin Berko.",
+    photoCredits: "Photos d’Unsplash, par GN Group, Stefan Hiienurm, GB The Green Brand, Spencer Davis, J Dean, Daniel Thomas et Devin Berko.",
     thisIsAnIndependent: "Il s'agit d'un projet d'apprentissage indépendant et sans but lucratif. Il est indépendant du gouvernement du Canada, des établissements d'enseignement et des programmes présentés. L'information est une référence utile, et le site officiel de chaque programme demeure l'endroit où confirmer les détails et présenter une demande.",
   },
 }

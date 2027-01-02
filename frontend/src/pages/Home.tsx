@@ -50,7 +50,7 @@ export default function Home({ language }: HomeProps) {
           </p>
         </div>
         <div style={{ flex: "1 1 460px", minWidth: 0, position: "relative", marginBottom: "72px" }}>
-          <img src="/photos/home-main.jpg" alt={t.photoASmallBusiness} style={{ width: "100%", aspectRatio: "4 / 5", background: "#E7E7E3", borderRadius: "18px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", objectFit: "cover", objectPosition: "center bottom", transform: "scaleX(-1)", display: "block" }} />
+          <img src="/photos/home-main.jpg" alt={t.photoASmallBusiness} style={{ width: "100%", aspectRatio: "4 / 5", background: "#E7E7E3", borderRadius: "18px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", objectFit: "cover", objectPosition: "center top", display: "block" }} />
           <div style={{ position: "absolute", left: "-48px", bottom: "-72px", width: "min(390px, calc(100% + 24px))", boxSizing: "border-box", background: "#FFFFFF", border: "1px solid #E4E4DF", borderRadius: "14px", padding: "26px 30px", boxShadow: "0 24px 60px rgba(19,35,61,0.16)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px", borderBottom: "1px solid #E7E7E3", paddingBottom: "16px" }}>
               <span style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: "24px" }}>

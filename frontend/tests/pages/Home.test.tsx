@@ -12,7 +12,7 @@ describe('Home', () => {
 
   test('shows the chosen photos, each described for screen readers', () => {
     renderPage('/')
-    const main = screen.getByRole('img', { name: 'A business owner at work at her desk, surrounded by craft supplies' })
+    const main = screen.getByRole('img', { name: 'A business owner in an apron, standing in her workshop' })
     expect(main).toHaveAttribute('src', '/photos/home-main.jpg')
     expect(screen.getAllByRole('img').filter((img) => img.getAttribute('src')?.startsWith('/photos/'))).toHaveLength(5)
   })
