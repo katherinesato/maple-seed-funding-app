@@ -187,3 +187,35 @@ def test_an_unknown_or_closed_program_gives_404(slug):
     answer = client().get(f"/programs/{slug}")
     assert answer.status_code == 404
     assert answer.json() == {"detail": "Program not found"}
+
+
+def test_questions_come_in_english_by_default():
+    answer = client().get("/questions")
+    assert answer.status_code == 200
+    data = answer.json()
+    assert [q["key"] for q in data["questions"]] == [
+        "province",
+        "sector",
+        "employees",
+        "goal",
+        "structure",
+    ]
+    assert data["questions"][0]["text"] == "Where is your business based?"
+    assert data["not_sure_label"] == "I'm not sure"
+
+
+def test_questions_come_in_french():
+    data = client().get("/questions", params={"language": "fr"}).json()
+    assert data["questions"][2]["options"][0] == {"value": "micro", "label": "1 \u00e0 9"}
+
+
+def test_an_unknown_language_gives_422():
+    assert client().get("/questions", params={"language": "es"}).status_code == 422
+
+
+def test_every_option_of_the_questions_is_accepted_by_match():
+    data = client().get("/questions").json()
+    for question in data["questions"]:
+        for option in question["options"]:
+            body = {question["key"]: option["value"]}
+            assert client().post("/match", json=body).status_code == 200

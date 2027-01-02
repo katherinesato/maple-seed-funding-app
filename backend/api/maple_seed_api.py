@@ -4,7 +4,8 @@ The Controller pattern (GRASP): it is the first object to receive a request
 from outside the system and passes it on to a service, without taking any
 business decision itself. The two services it uses, MatchingService and
 CatalogueService, are received in the constructor (dependency injection), so
-the tests can build them with an in-memory repository.
+the tests can build them with an in-memory repository. The Questionnaire,
+which has no dependencies, can be received too.
 
 Start the server from the backend folder with:
     uvicorn --factory api.maple_seed_api:MapleSeedApi.from_environment
@@ -25,6 +26,8 @@ from api.match_response import MatchResponse
 from api.program_detail import ProgramDetail
 from api.program_list_response import ProgramListResponse
 from api.program_query import ProgramQuery
+from api.questionnaire_response import QuestionnaireResponse
+from domain.questionnaire import Questionnaire
 from domain.vocabulary import Language
 from repositories.json_program_repository import JsonProgramRepository
 from services.catalogue_service import CatalogueService
@@ -48,6 +51,7 @@ class MapleSeedApi:
         matching: MatchingService,
         catalogue: CatalogueService,
         allowed_origins: list[str] | None = None,
+        questionnaire: Questionnaire | None = None,
     ) -> None:
         """Build the application and declare its routes.
 
@@ -59,9 +63,12 @@ class MapleSeedApi:
             allowed_origins (list[str] | None): The web addresses of the screens
                 that may call the API from a browser (CORS), for example
                 ["http://localhost:5173"]. None or an empty list allows none.
+            questionnaire (Questionnaire | None): The questions of Find My
+                Support; the product's Questionnaire when None.
         """
         self._matching = matching
         self._catalogue = catalogue
+        self._questionnaire = questionnaire or Questionnaire()
         self._app = FastAPI(
             title="Maple Seed Funding Guide API",
             version="0.1.0",
@@ -74,6 +81,13 @@ class MapleSeedApi:
                 allow_methods=["GET", "POST"],
                 allow_headers=["Content-Type"],
             )
+        self._app.add_api_route(
+            "/questions",
+            self.questions,
+            methods=["GET"],
+            response_model=QuestionnaireResponse,
+            summary="List the questions of Find My Support",
+        )
         self._app.add_api_route(
             "/match",
             self.match,
@@ -111,6 +125,20 @@ class MapleSeedApi:
             FastAPI: For example the object given to TestClient(api.app).
         """
         return self._app
+
+    def questions(self, language: Language = Language.EN) -> QuestionnaireResponse:
+        """Answer GET /questions: the five questions, with their options.
+
+        Args:
+            language (Language): The language of the answer, from ?language=.
+                An unknown language is answered with 422.
+
+        Returns:
+            QuestionnaireResponse: For example "Where is your business
+            based?" first, with Ontario, Quebec, British Columbia, Alberta and
+            "Another province or territory".
+        """
+        return QuestionnaireResponse.from_questionnaire(self._questionnaire, language)
 
     def match(self, request: MatchRequest) -> MatchResponse:
         """Answer POST /match: one result per Active program, in order.

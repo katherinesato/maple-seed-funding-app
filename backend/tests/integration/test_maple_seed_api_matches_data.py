@@ -85,3 +85,11 @@ def test_the_irap_page_in_french(client):
     assert page["title"] == "Aide financi\u00e8re du PARI CNRC"
     assert page["regions"] == ["Tout le Canada"]
     assert [c["position"] for c in page["criteria"]] == [1, 2, 3, 4, 5]
+
+
+def test_the_questions_of_the_real_server(client):
+    data = client.get("/questions", params={"language": "fr"}).json()
+    assert len(data["questions"]) == 5
+    assert data["questions"][1]["options"][0] == {"value": "manufacturing", "label": "Fabrication"}
+    answers = {q["key"]: q["options"][0]["value"] for q in data["questions"]}
+    assert client.post("/match", json=answers).status_code == 200
