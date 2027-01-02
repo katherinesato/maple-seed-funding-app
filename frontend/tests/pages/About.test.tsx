@@ -22,4 +22,9 @@ describe('About', () => {
     expect(screen.getByText('MVP 1 (first public version)')).toBeInTheDocument()
     expect(screen.queryByText(/\[.*\]/)).not.toBeInTheDocument()
   })
+
+  test('credits the photographers', () => {
+    renderPage('/about')
+    expect(screen.getByText(/Photos from Unsplash, by Filipp Romanovski/)).toBeInTheDocument()
+  })
 })

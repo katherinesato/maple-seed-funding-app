@@ -13,7 +13,7 @@ type KnownProviderLevel = Exclude<ProgramMatch['provider_level'], 'unknown'>
  * questions themselves come from GET /questions.
  *
  * Attributes:
- *   photo: Photo placeholder of the welcome card.
+ *   photo: The description of the welcome photo, for screen readers.
  *   tag: The small tag above the title.
  *   title: The title of the welcome card.
  *   intro: The paragraph under the title.
@@ -87,7 +87,7 @@ export type FindMySupportLabels = {
 
 export const FIND_MY_SUPPORT_LABELS: Record<Language, FindMySupportLabels> = {
   en: {
-    photo: "Photo: a business owner checking options on a laptop at their counter",
+    photo: "A business owner checking options on a laptop",
     tag: "Find My Support",
     title: "Find the support that fits your business",
     intro: "Answer five short questions. We show programs that match their published criteria, explain why, and give you a checklist of what to prepare.",
@@ -123,7 +123,7 @@ export const FIND_MY_SUPPORT_LABELS: Record<Language, FindMySupportLabels> = {
     tryAgain: "Try again",
   },
   fr: {
-    photo: "Photo : une personne propriétaire d’entreprise qui consulte ses options sur un portable, au comptoir",
+    photo: "Une propriétaire d’entreprise qui consulte ses options sur un portable",
     tag: "Trouver mon aide",
     title: "Trouvez l'aide qui convient à votre entreprise",
     intro: "Répondez à cinq courtes questions. Nous affichons les programmes dont les critères publiés correspondent, nous expliquons pourquoi et nous vous remettons une liste de ce qu'il faut préparer.",

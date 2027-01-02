@@ -171,9 +171,7 @@ export default function FindMySupport({ client, language }: FindMySupportProps) 
   if (phase === 'intro') {
     return main(
       <section style={{ border: '1px solid #E4E4DF', borderRadius: '16px', background: '#ffffff', padding: '40px', display: 'flex', flexDirection: 'column', gap: '20px' }}>
-        <div data-picture-slot="" style={{ width: '100%', aspectRatio: '21 / 8', background: '#E7E7E3', borderRadius: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', boxSizing: 'border-box', padding: '16px', textAlign: 'center', color: '#5C5A55', fontSize: '14px' }}>
-          {labels.photo}
-        </div>
+        <img src='/photos/find-my-support.jpg' alt={labels.photo} style={{ width: '100%', aspectRatio: '21 / 8', background: '#E7E7E3', borderRadius: '12px', objectFit: 'cover', objectPosition: 'center 20%', display: 'block' }} />
         <span style={{ alignSelf: 'flex-start', padding: '4px 10px', borderRadius: '6px', background: '#F1F1EE', color: '#13233D', fontSize: '12px', fontWeight: 600 }}>{labels.tag}</span>
         <h1 style={{ fontFamily: "'Newsreader', Georgia, serif", margin: 0, fontSize: '44px', lineHeight: 1.15, fontWeight: 400, letterSpacing: '-0.015em', color: '#13233D' }}>{labels.title}</h1>
         <p style={{ margin: 0, maxWidth: '640px', fontSize: '16px', lineHeight: 1.6, color: '#4A4F5C' }}>{labels.intro}</p>

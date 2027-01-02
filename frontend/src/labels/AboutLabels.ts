@@ -60,6 +60,7 @@ export type AboutLabels = {
   humanReview: string
   theGovernmentUpdatesThe: string
   independentPlatform: string
+  photoCredits: string
   thisIsAnIndependent: string
 }
 
@@ -68,7 +69,7 @@ export const ABOUT_LABELS: Record<Language, AboutLabels> = {
     independentLearningProject: "Independent learning project",
     aboutTheProject: "About the project",
     mapleSeedFundingGuide: "Maple Seed Funding Guide is a personal, non-commercial project built to learn by doing: a single place where Canadian small and medium-sized businesses can discover government and other funding programs.",
-    photoASmallBusiness: "Photo: a small business owner in their shop or workshop",
+    photoASmallBusiness: "A sunlit workshop with workbenches",
     theProblem: "The problem",
     informationAboutGrantsLoans: "Information about grants, loans and tax credits is scattered across the portals of many federal, provincial and other entities that offer support, which makes it hard for an SME to find what is available for its profile.",
     theGoal: "The goal",
@@ -116,13 +117,14 @@ export const ABOUT_LABELS: Record<Language, AboutLabels> = {
     humanReview: "Human review",
     theGovernmentUpdatesThe: "The government updates the dataset from time to time. New or updated programs are marked Needs review and are published as Active once a curator has checked them. Eligibility rules are ready for a first set of ten programs, so you can try Find My Support from start to finish.",
     independentPlatform: "Independent platform",
+    photoCredits: "Photos from Unsplash, by Filipp Romanovski, Stefan Hiienurm, GB The Green Brand, Spencer Davis, J Dean, Daniel Thomas and Devin Berko.",
     thisIsAnIndependent: "This is an independent, non-commercial learning project. It is independent of the Government of Canada, of any educational institution and of the programs shown. The information is a helpful reference, and each program's official website remains the place to confirm details and apply.",
   },
   fr: {
     independentLearningProject: "Projet d'apprentissage indépendant",
     aboutTheProject: "À propos du projet",
     mapleSeedFundingGuide: "Maple Seed est un projet personnel et sans but lucratif, conçu pour apprendre en faisant : un lieu unique où les petites et moyennes entreprises canadiennes peuvent découvrir des programmes de financement gouvernementaux et autres.",
-    photoASmallBusiness: "Photo : une personne propriétaire de petite entreprise dans son commerce ou son atelier",
+    photoASmallBusiness: "Un atelier ensoleillé avec des établis",
     theProblem: "Le problème",
     informationAboutGrantsLoans: "L'information sur les subventions, les prêts et les crédits d'impôt est éparpillée dans les portails de nombreux organismes fédéraux et provinciaux, ce qui complique la tâche d'une PME qui cherche ce qui est offert pour son profil.",
     theGoal: "L'objectif",
@@ -170,6 +172,7 @@ export const ABOUT_LABELS: Record<Language, AboutLabels> = {
     humanReview: "Révision humaine",
     theGovernmentUpdatesThe: "Le gouvernement met à jour le jeu de données de temps à autre. Les programmes nouveaux ou modifiés sont marqués « À réviser » et publiés comme « Actifs » une fois vérifiés par un curateur. Les règles d'admissibilité sont prêtes pour un premier groupe de dix programmes, ce qui permet d'essayer « Trouver mon aide » du début à la fin.",
     independentPlatform: "Plateforme indépendante",
+    photoCredits: "Photos d’Unsplash, par Filipp Romanovski, Stefan Hiienurm, GB The Green Brand, Spencer Davis, J Dean, Daniel Thomas et Devin Berko.",
     thisIsAnIndependent: "Il s'agit d'un projet d'apprentissage indépendant et sans but lucratif. Il est indépendant du gouvernement du Canada, des établissements d'enseignement et des programmes présentés. L'information est une référence utile, et le site officiel de chaque programme demeure l'endroit où confirmer les détails et présenter une demande.",
   },
 }

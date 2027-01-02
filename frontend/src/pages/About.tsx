@@ -36,9 +36,7 @@ export default function About({ language }: AboutProps) {
             </p>
           </div>
           <div style={{ flex: "1 1 380px", minWidth: 0 }}>
-            <div data-picture-slot="" style={{ width: "100%", aspectRatio: "4 / 3", background: "#E7E7E3", borderRadius: "18px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", padding: "16px", textAlign: "center", color: "#5C5A55", fontSize: "14px" }}>
-              {t.photoASmallBusiness}
-            </div>
+            <img src="/photos/about.jpg" alt={t.photoASmallBusiness} style={{ width: "100%", aspectRatio: "4 / 3", background: "#E7E7E3", borderRadius: "18px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", objectFit: "cover", display: "block" }} />
           </div>
         </div>
       </section>
@@ -275,6 +273,9 @@ export default function About({ language }: AboutProps) {
             </span>
             <span style={{ fontSize: "14px", lineHeight: 1.7, color: "#1F2633" }}>
               {t.thisIsAnIndependent}
+            </span>
+            <span style={{ fontSize: "12px", lineHeight: 1.6, color: "#4A4F5C" }}>
+              {t.photoCredits}
             </span>
           </div>
         </div>

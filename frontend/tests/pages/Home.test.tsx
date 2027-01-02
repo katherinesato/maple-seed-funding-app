@@ -10,9 +10,11 @@ describe('Home', () => {
     expect(screen.getByRole('link', { name: 'Browse all programs' })).toHaveAttribute('href', '/search')
   })
 
-  test('keeps the photo spaces with their text until the photos are chosen', () => {
+  test('shows the chosen photos, each described for screen readers', () => {
     renderPage('/')
-    expect(screen.getByText('Photo: a small business owner at work in their own shop')).toBeInTheDocument()
+    const main = screen.getByRole('img', { name: 'A business owner at work at her desk, surrounded by craft supplies' })
+    expect(main).toHaveAttribute('src', '/photos/home-main.jpg')
+    expect(screen.getAllByRole('img').filter((img) => img.getAttribute('src')?.startsWith('/photos/'))).toHaveLength(5)
   })
 
   test('has its own footer, in French under /fr', () => {

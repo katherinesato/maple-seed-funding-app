@@ -22,7 +22,7 @@ Its value is simple: it gathers information that is scattered across many websit
 
 **[▶ Try the interactive prototype (English and French)](https://claude.ai/artifact/QvTPqi2BYV2pCmARK6j8JT#play-15dd8cd198dd)**
 
-*Design prototype with example programs and simplified rules, in an editorial visual style (serif headings, warm off-white background, navy and amber). Photo spaces are placeholders for now. It also includes the style guide, the brand record and the internal curator console.*
+*Design prototype with example programs and simplified rules, in an editorial visual style (serif headings, warm off-white background, navy and amber). It also includes the style guide, the brand record and the internal curator console. The live site uses free photos from [Unsplash](https://unsplash.com/license), credited on its About page.*
 
 ---
 

@@ -50,9 +50,7 @@ export default function Home({ language }: HomeProps) {
           </p>
         </div>
         <div style={{ flex: "1 1 460px", minWidth: 0, position: "relative", marginBottom: "72px" }}>
-          <div data-picture-slot="" style={{ width: "100%", aspectRatio: "4 / 5", background: "#E7E7E3", borderRadius: "18px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", display: "flex", alignItems: "flex-start", justifyContent: "flex-end", boxSizing: "border-box", padding: "28px", textAlign: "right", color: "#5C5A55", fontSize: "15px" }}>
-            {t.photoASmallBusiness}
-          </div>
+          <img src="/photos/home-main.jpg" alt={t.photoASmallBusiness} style={{ width: "100%", aspectRatio: "4 / 5", background: "#E7E7E3", borderRadius: "18px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", objectFit: "cover", objectPosition: "center bottom", transform: "scaleX(-1)", display: "block" }} />
           <div style={{ position: "absolute", left: "-48px", bottom: "-72px", width: "min(390px, calc(100% + 24px))", boxSizing: "border-box", background: "#FFFFFF", border: "1px solid #E4E4DF", borderRadius: "14px", padding: "26px 30px", boxShadow: "0 24px 60px rgba(19,35,61,0.16)" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: "12px", borderBottom: "1px solid #E7E7E3", paddingBottom: "16px" }}>
               <span style={{ fontFamily: "'Newsreader', Georgia, serif", fontSize: "24px" }}>
@@ -129,9 +127,7 @@ export default function Home({ language }: HomeProps) {
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "28px" }}>
           <figure style={{ margin: 0 }}>
-            <div data-picture-slot="" style={{ width: "100%", aspectRatio: "3 / 4", background: "#E7E7E3", borderRadius: "14px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", display: "flex", alignItems: "center", justifyContent: "center", color: "#5C5A55", fontSize: "14px" }}>
-              {t.photoElectricianOrCarpenter}
-            </div>
+            <img src="/photos/home-hiring.jpg" alt={t.photoElectricianOrCarpenter} style={{ width: "100%", aspectRatio: "3 / 4", background: "#E7E7E3", borderRadius: "14px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", objectFit: "cover", display: "block" }} />
             <figcaption style={{ marginTop: "16px" }}>
               <strong style={{ display: "block", fontWeight: 600 }}>
                 {t.hiringAndTraining}
@@ -142,9 +138,7 @@ export default function Home({ language }: HomeProps) {
             </figcaption>
           </figure>
           <figure style={{ margin: 0 }}>
-            <div data-picture-slot="" style={{ width: "100%", aspectRatio: "3 / 4", background: "#E7E7E3", borderRadius: "14px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", display: "flex", alignItems: "center", justifyContent: "center", color: "#5C5A55", fontSize: "14px" }}>
-              {t.photoBakeryCafOr}
-            </div>
+            <img src="/photos/home-equipment.jpg" alt={t.photoBakeryCafOr} style={{ width: "100%", aspectRatio: "3 / 4", background: "#E7E7E3", borderRadius: "14px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", objectFit: "cover", display: "block" }} />
             <figcaption style={{ marginTop: "16px" }}>
               <strong style={{ display: "block", fontWeight: 600 }}>
                 {t.newEquipmentGoingDigital}
@@ -155,9 +149,7 @@ export default function Home({ language }: HomeProps) {
             </figcaption>
           </figure>
           <figure style={{ margin: 0 }}>
-            <div data-picture-slot="" style={{ width: "100%", aspectRatio: "3 / 4", background: "#E7E7E3", borderRadius: "14px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", display: "flex", alignItems: "center", justifyContent: "center", color: "#5C5A55", fontSize: "14px" }}>
-              {t.photoSmallFactoryOr}
-            </div>
+            <img src="/photos/home-energy.jpg" alt={t.photoSmallFactoryOr} style={{ width: "100%", aspectRatio: "3 / 4", background: "#E7E7E3", borderRadius: "14px", boxShadow: "0 16px 40px rgba(19,35,61,0.08)", objectFit: "cover", display: "block" }} />
             <figcaption style={{ marginTop: "16px" }}>
               <strong style={{ display: "block", fontWeight: 600 }}>
                 {t.savingEnergyInnovating}
@@ -212,9 +204,7 @@ export default function Home({ language }: HomeProps) {
         </div>
       </section>
       <section style={{ width: "100%" }}>
-        <div data-picture-slot="" style={{ width: "100%", height: "440px", background: "#E7E7E3", display: "flex", alignItems: "center", justifyContent: "center", boxSizing: "border-box", padding: "24px", textAlign: "center", color: "#5C5A55", fontSize: "15px" }}>
-          {t.photoWideViewOf}
-        </div>
+        <img src="/photos/home-street.jpg" alt={t.photoWideViewOf} style={{ width: "100%", height: "440px", background: "#E7E7E3", objectFit: "cover", display: "block" }} />
       </section>
       <section style={{ maxWidth: "1200px", margin: "0 auto", padding: "96px 32px", display: "flex", flexWrap: "wrap", gap: "64px" }}>
         <div style={{ flex: "1 1 360px" }}>
