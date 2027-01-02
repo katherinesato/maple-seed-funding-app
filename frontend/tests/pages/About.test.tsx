@@ -27,4 +27,9 @@ describe('About', () => {
     renderPage('/about')
     expect(screen.getByText(/Photos from Unsplash, by GN Group/)).toBeInTheDocument()
   })
+
+  test('says that an official tool exists and how Maple Seed differs', () => {
+    renderPage('/about')
+    expect(screen.getByText(/An official tool already exists, the Business Benefits Finder/)).toBeInTheDocument()
+  })
 })

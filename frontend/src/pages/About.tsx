@@ -53,6 +53,9 @@ export default function About({ language }: AboutProps) {
           <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.7, color: "#3D4352" }}>
             {t.informationAboutGrantsLoans}
           </p>
+          <p style={{ margin: 0, fontSize: "14px", lineHeight: 1.7, color: "#3D4352" }}>
+            {t.officialToolExists}
+          </p>
         </div>
         <div style={{ flex: "1 1 340px", border: "1px solid #E4E4DF", borderRadius: "14px", padding: "28px", display: "flex", flexDirection: "column", gap: "12px" }}>
           <span style={{ width: "36px", height: "36px", borderRadius: "10px", background: "#F7EBD8", display: "flex", alignItems: "center", justifyContent: "center" }}>

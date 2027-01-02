@@ -15,6 +15,7 @@ export type AboutLabels = {
   photoASmallBusiness: string
   theProblem: string
   informationAboutGrantsLoans: string
+  officialToolExists: string
   theGoal: string
   buildAndTestA: string
   whoItIsFor: string
@@ -72,6 +73,7 @@ export const ABOUT_LABELS: Record<Language, AboutLabels> = {
     photoASmallBusiness: "A sunlit workshop with workbenches",
     theProblem: "The problem",
     informationAboutGrantsLoans: "Information about grants, loans and tax credits is scattered across the portals of many federal, provincial and other entities that offer support, which makes it hard for an SME to find what is available for its profile.",
+    officialToolExists: "An official tool already exists, the Business Benefits Finder from Innovation Canada, and Maple Seed builds on its open data. Its focus is different: explaining, rule by rule and in plain words, why each program fits or not, and what to prepare before applying.",
     theGoal: "The goal",
     buildAndTestA: "Build and test a navigable prototype of a platform that brings programs together and guides business owners from search to a personal shortlist they can export as a report.",
     whoItIsFor: "Who it is for",
@@ -127,6 +129,7 @@ export const ABOUT_LABELS: Record<Language, AboutLabels> = {
     photoASmallBusiness: "Un atelier ensoleillé avec des établis",
     theProblem: "Le problème",
     informationAboutGrantsLoans: "L'information sur les subventions, les prêts et les crédits d'impôt est éparpillée dans les portails de nombreux organismes fédéraux et provinciaux, ce qui complique la tâche d'une PME qui cherche ce qui est offert pour son profil.",
+    officialToolExists: "Un outil officiel existe déjà, l’Outil de recherche des programmes de soutien aux entreprises d’Innovation Canada, et Maple Seed s’appuie sur ses données ouvertes. Son objectif est différent : expliquer, critère par critère et en mots simples, pourquoi chaque programme convient ou non, et ce qu’il faut préparer avant de présenter une demande.",
     theGoal: "L'objectif",
     buildAndTestA: "Concevoir et mettre à l'essai un prototype navigable d'une plateforme qui regroupe les programmes et accompagne l'entrepreneur depuis la recherche jusqu'à une liste personnelle qu'il peut exporter sous forme de rapport.",
     whoItIsFor: "À qui ça s’adresse",
