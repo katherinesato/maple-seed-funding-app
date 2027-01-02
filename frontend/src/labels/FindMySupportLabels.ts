@@ -33,6 +33,7 @@ type KnownProviderLevel = Exclude<ProgramMatch['provider_level'], 'unknown'>
  *   beforeYouApply: The title of the checklist.
  *   checklistIntro: The line under it.
  *   checklist: The five things to prepare.
+ *   startOver: The button that forgets the answers and goes back to the welcome card.
  *   disclaimer: The note at the end of the results.
  *   showWhy: Opens the "not a match" group.
  *   hide: Closes it again.
@@ -69,6 +70,7 @@ export type FindMySupportLabels = {
   beforeYouApply: string
   checklistIntro: string
   checklist: string[]
+  startOver: string
   disclaimer: string
   showWhy: string
   hide: string
@@ -107,6 +109,7 @@ export const FIND_MY_SUPPORT_LABELS: Record<Language, FindMySupportLabels> = {
     beforeYouApply: "Before you apply",
     checklistIntro: "A general checklist that helps with most programs. Tick what you already have.",
     checklist: ["Your business number (BN) and a CRA business account", "Incorporation documents, if your business is incorporated", "Your last two years of financial statements", "A one-page description of your project and budget", "The deadline and application steps on each program's official site"],
+    startOver: "Start over",
     disclaimer: "This prototype uses example programs and simplified rules. Please confirm criteria, amounts and deadlines on each program's official website.",
     showWhy: "Show why",
     hide: "Hide",
@@ -143,6 +146,7 @@ export const FIND_MY_SUPPORT_LABELS: Record<Language, FindMySupportLabels> = {
     beforeYouApply: "Avant de présenter une demande",
     checklistIntro: "Une liste générale utile pour la plupart des programmes. Cochez ce que vous avez déjà.",
     checklist: ["Votre numéro d'entreprise (NE) et un compte d'entreprise à l'ARC", "Les documents de constitution, si votre entreprise est constituée en société", "Vos états financiers des deux dernières années", "Une description d'une page de votre projet et de son budget", "La date limite et les étapes de demande sur le site officiel de chaque programme"],
+    startOver: "Recommencer",
     disclaimer: "Ce prototype utilise des programmes d'exemple et des règles simplifiées. Veuillez vérifier les critères, les montants et les dates limites sur le site officiel de chaque programme.",
     showWhy: "Voir pourquoi",
     hide: "Masquer",

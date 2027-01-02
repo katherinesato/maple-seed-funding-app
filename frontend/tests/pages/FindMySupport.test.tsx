@@ -97,4 +97,14 @@ describe('FindMySupport', () => {
     await start('/fr/find-my-support')
     expect(await screen.findByText('Question 1 sur 2')).toBeInTheDocument()
   })
+
+  test('Start over forgets the answers and goes back to the welcome card', async () => {
+    await start()
+    await answerAll()
+    await userEvent.click(await screen.findByRole('button', { name: 'Start over' }))
+    expect(screen.getByRole('heading', { name: 'Find the support that fits your business' })).toBeInTheDocument()
+    await userEvent.click(screen.getByRole('button', { name: /^Start/ }))
+    expect(await screen.findByRole('radio', { name: 'Ontario' })).toHaveAttribute('aria-checked', 'false')
+    expect(JSON.parse(window.sessionStorage.getItem('maple-seed.find-my-support') ?? '{}').answers).toEqual({})
+  })
 })

@@ -144,6 +144,14 @@ export default function FindMySupport({ client, language }: FindMySupportProps) 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  /** Forget every answer and go back to the welcome card, as "Start over" does in the prototype. */
+  function startOver() {
+    setAnswers({})
+    setResults([])
+    setStep(0)
+    setPhase('intro')
+  }
+
   // FR / EN while the results are open: ask again in the new language.
   useEffect(() => {
     if (phase === 'results' && resultsLanguage !== null && resultsLanguage !== language) void submit()
@@ -232,6 +240,11 @@ export default function FindMySupport({ client, language }: FindMySupportProps) 
           <ResultGroup key={level} level={level} programs={results.filter((r) => r.level === level)} labels={labels} />
         ))}
         <ApplyChecklist labels={labels} />
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '12px' }}>
+          <button type="button" onClick={startOver} style={{ height: '42px', padding: '0 16px', borderRadius: '10px', border: '1px solid #D3D3CD', background: '#ffffff', fontSize: '14px', fontWeight: 600, color: '#13233D', cursor: 'pointer' }}>
+            {labels.startOver}
+          </button>
+        </div>
         <div style={{ display: 'flex', alignItems: 'flex-start', gap: '12px', padding: '14px 16px', border: '1px solid #E4E4DF', borderRadius: '10px', background: '#F1F1EE' }}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#13233D" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{ flex: '0 0 auto', marginTop: '1px' }}>
             <path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8v.01" />
